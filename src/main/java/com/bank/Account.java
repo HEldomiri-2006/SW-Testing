@@ -2,12 +2,19 @@ package com.bank;
 
 public class Account {
 
+    private String accountNumber;
     private double balance;
-    private String status; // "Verified", "Suspended", "Closed"
+    private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
-    public Account(double initialBalance, String initialStatus) {
+    public Account(String accountNumber, double initialBalance, String initialStatus) {
+        this.accountNumber = accountNumber;
         this.balance = initialBalance;
         this.status = initialStatus;
+    }
+
+    // Backward-compatible constructor matching the original specification snippet
+    public Account(double initialBalance, String initialStatus) {
+        this("ACC-0000", initialBalance, initialStatus);
     }
 
     public boolean deposit(double amount) {
@@ -19,11 +26,66 @@ public class Account {
     }
 
     public boolean withdraw(double amount) {
-        if (status.equals("Closed") || status.equals("Suspended") || amount > balance) {
+        if (status.equals("Closed") || status.equals("Suspended") || amount <= 0) {
+            return false;
+        }
+        if (amount > balance) {
             return false;
         }
         balance -= amount;
         return true;
+    }
+
+    public boolean transfer(Account targetAccount, double amount, double transferLimit) {
+        if (status.equals("Closed") || status.equals("Suspended")) {
+            return false;
+        }
+        if (amount <= 0 || amount > transferLimit || amount > balance) {
+            return false;
+        }
+        if (targetAccount == null || targetAccount == this || targetAccount.getStatus().equals("Closed")) {
+            return false;
+        }
+
+        this.balance -= amount;
+        targetAccount.deposit(amount);
+        return true;
+    }
+
+    public void updateStatus(String trigger) {
+        if (trigger == null) {
+            return;
+        }
+        switch (trigger) {
+            case "Verify":
+            case "AdminVerify":
+                if (this.status.equals("Unverified")) {
+                    this.status = "Verified";
+                }
+                break;
+            case "Violation":
+                if (this.status.equals("Verified")) {
+                    this.status = "Suspended";
+                }
+                break;
+            case "AdminAction":
+            case "AdminClose":
+                this.status = "Closed";
+                break;
+            case "AdminReject":
+                if (this.status.equals("Unverified")) {
+                    this.status = "Closed";
+                }
+                break;
+            case "Appeal":
+                if (this.status.equals("Suspended")) {
+                    this.status = "Verified";
+                }
+                break;
+            default:
+                // No change for invalid triggers
+                break;
+        }
     }
 
     public double getBalance() {
@@ -36,5 +98,9 @@ public class Account {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
     }
 }

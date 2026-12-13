@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Admin Approval &amp; Account Management</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 28px 16px;
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .topbar h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar-actions a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        #reset-data-btn {
+            padding: 7px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        }
+        .card h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            color: #1e293b;
+        }
+        #admin-notification {
+            margin-bottom: 16px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+        }
+        #admin-notification.notification-success {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+        #admin-notification.notification-error {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.4px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .status-verified { background-color: #16a34a; }   /* Green */
+        .status-suspended { background-color: #ea580c; }  /* Orange */
+        .status-closed { background-color: #dc2626; }     /* Red */
+        .status-unverified { background-color: #64748b; } /* Slate */
+        .action-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .action-btns button {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .btn-verify { background: #16a34a; }
+        .btn-suspend { background: #ea580c; }
+        .btn-appeal { background: #2563eb; }
+        .btn-close { background: #dc2626; }
+        .dash-link {
+            font-size: 12px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+        #audit-log {
+            margin: 0;
+            padding-left: 20px;
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 13px;
+            color: #334155;
+        }
+        #audit-log li {
+            margin-bottom: 6px;
+        }
+        #audit-log li.log-error {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="topbar">
+            <h1>Admin Approval &amp; Account Management</h1>
+            <div class="topbar-actions">
+                <button type="button" id="reset-data-btn">Reset Demo Data</button>
+                <a href="login.html">Logout</a>
+            </div>
+        </header>
+
+        <section class="card">
+            <h2>Client Accounts</h2>
+            <div id="admin-notification" role="status" aria-live="polite">
+                Select a lifecycle action to update a client account state.
+            </div>
+            <table id="accounts-table">
+                <thead>
+                    <tr>
+                        <th>Account Number</th>
+                        <th>Owner Name</th>
+                        <th>Balance</th>
+                        <th>Current Status</th>
+                        <th>Lifecycle Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="accounts-tbody"></tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Activity / Audit Log</h2>
+            <ul id="audit-log"></ul>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = "bankingSystemAccounts";
+
+            const DEFAULT_ACCOUNTS = {
+                "ACC-1001": { accountNumber: "ACC-1001", name: "John Doe", balance: 1000.0, status: "Verified" },
+                "ACC-1002": { accountNumber: "ACC-1002", name: "Sarah Ali", balance: 500.0, status: "Unverified" },
+                "ACC-2001": { accountNumber: "ACC-2001", name: "Omar Hassan", balance: 1000.0, status: "Suspended" },
+                "ACC-3001": { accountNumber: "ACC-3001", name: "Mona Adel", balance: 1000.0, status: "Closed" }
+            };
+
+            const tbody = document.getElementById("accounts-tbody");
+            const notificationEl = document.getElementById("admin-notification");
+            const auditLogEl = document.getElementById("audit-log");
+            const resetBtn = document.getElementById("reset-data-btn");
+
+            function loadAccounts() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        return JSON.parse(saved);
+                    }
+                } catch (e) {
+                    // Fallback to defaults if storage unavailable
+                }
+                const fresh = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+                saveAccounts(fresh);
+                return fresh;
+            }
+
+            function saveAccounts(accountsMap) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(accountsMap));
+                } catch (e) {
+                    // Ignore storage quota/security errors
+                }
+            }
+
+            let accounts = loadAccounts();
+
+            function statusClassFor(status) {
+                if (status === "Verified") return "status-verified";
+                if (status === "Suspended") return "status-suspended";
+                if (status === "Closed") return "status-closed";
+                return "status-unverified";
+            }
+
+            function setAdminNotification(message, isError) {
+                notificationEl.classList.remove("notification-success", "notification-error");
+                notificationEl.textContent = message;
+                notificationEl.classList.add(isError ? "notification-error" : "notification-success");
+            }
+
+            function addAuditEntry(message, isError) {
+                const li = document.createElement("li");
+                const time = new Date().toLocaleTimeString();
+                li.textContent = "[" + time + "] " + message;
+                if (isError) {
+                    li.classList.add("log-error");
+                }
+                auditLogEl.prepend(li);
+            }
+
+            // Enforces the official State Transition Matrix (Guidelines Section 3, Page 2)
+            function applyTransition(accountNumber, action) {
+                const acc = accounts[accountNumber];
+                if (!acc) return;
+
+                const current = acc.status;
+                let nextStatus = null;
+
+                if (action === "Verify") {
+                    if (current === "Unverified") {
+                        nextStatus = "Verified";
+                    }
+                } else if (action === "Suspend") {
+                    if (current === "Verified") {
+                        nextStatus = "Suspended";
+                    }
+                } else if (action === "Appeal") {
+                    if (current === "Suspended") {
+                        nextStatus = "Verified";
+                    }
+                } else if (action === "Close") {
+                    if (current !== "Closed") {
+                        nextStatus = "Closed";
+                    }
+                }
+
+                if (!nextStatus) {
+                    const errorMsg = "Illegal transition blocked: Cannot apply '" + action + "' to " + accountNumber + " in '" + current + "' state.";
+                    setAdminNotification(errorMsg, true);
+                    addAuditEntry("BLOCKED — " + errorMsg, true);
+                    return;
+                }
+
+                acc.status = nextStatus;
+                saveAccounts(accounts);
+                renderTable();
+
+                const successMsg = accountNumber + " transitioned from " + current + " to " + nextStatus + " via " + action + ".";
+                setAdminNotification(successMsg, false);
+                addAuditEntry(successMsg, false);
+            }
+
+            function renderTable() {
+                tbody.innerHTML = "";
+                Object.keys(accounts).forEach(function (accNo) {
+                    const acc = accounts[accNo];
+                    const tr = document.createElement("tr");
+                    tr.id = "row-" + accNo;
+
+                    const balanceFormatted = "$" + Number(acc.balance).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+
+                    tr.innerHTML =
+                        "<td><strong>" + acc.accountNumber + "</strong>" +
+                        "<a class=\"dash-link\" id=\"open-dashboard-" + accNo + "\" href=\"dashboard.html?account=" + encodeURIComponent(accNo) + "\">(View)</a></td>" +
+                        "<td>" + acc.name + "</td>" +
+                        "<td>" + balanceFormatted + "</td>" +
+                        "<td><span id=\"status-" + accNo + "\" class=\"status-badge " + statusClassFor(acc.status) + "\">" + acc.status + "</span></td>" +
+                        "<td><div class=\"action-btns\">" +
+                            "<button type=\"button\" class=\"btn-verify\" id=\"verify-" + accNo + "\">Verify</button>" +
+                            "<button type=\"button\" class=\"btn-suspend\" id=\"suspend-" + accNo + "\">Suspend</button>" +
+                            "<button type=\"button\" class=\"btn-appeal\" id=\"appeal-" + accNo + "\">Appeal</button>" +
+                            "<button type=\"button\" class=\"btn-close\" id=\"close-" + accNo + "\">Close</button>" +
+                        "</div></td>";
+
+                    tbody.appendChild(tr);
+
+                    document.getElementById("verify-" + accNo).addEventListener("click", function () {
+                        applyTransition(accNo, "Verify");
+                    });
+                    document.getElementById("suspend-" + accNo).addEventListener("click", function () {
+                        applyTransition(accNo, "Suspend");
+                    });
+                    document.getElementById("appeal-" + accNo).addEventListener("click", function () {
+                        applyTransition(accNo, "Appeal");
+                    });
+                    document.getElementById("close-" + accNo).addEventListener("click", function () {
+                        applyTransition(accNo, "Close");
+                    });
+                });
+            }
+
+            resetBtn.addEventListener("click", function () {
+                accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+                saveAccounts(accounts);
+                renderTable();
+                setAdminNotification("Demo account states reset to defaults.", false);
+                addAuditEntry("Admin reset all demo accounts to default states.", false);
+            });
+
+            renderTable();
+            addAuditEntry("Admin portal loaded with " + Object.keys(accounts).length + " client accounts.", false);
+        })();
+    </script>
+</body>
+</html>
