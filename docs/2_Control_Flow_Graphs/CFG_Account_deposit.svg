@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="800" viewBox="0 0 820 800" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="820" height="800" fill="#ffffff"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="820" height="68" fill="#0f172a"/>
+  <text x="410" y="30" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700">Control Flow Graph — Account.deposit(double amount)</text>
+  <text x="410" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 13–19)  |  Cyclomatic Complexity V(G) = 3</text>
+
+  <!-- Edges -->
+  <!-- N1 -> N2 -->
+  <path d="M 240 148 L 240 185" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- N2 -> N4 (True) -->
+  <path d="M 375 235 L 580 235 L 580 284" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="454" y="217" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="476" y="231" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <!-- N2 -> N3 (False) -->
+  <path d="M 240 283 L 240 339" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="248" y="300" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="272" y="314" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <!-- N3 -> N4 (True) -->
+  <path d="M 355 385 L 580 385 L 580 336" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="454" y="367" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="476" y="381" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <!-- N3 -> N5 (False) -->
+  <path d="M 240 429 L 240 493" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="248" y="451" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="272" y="465" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <!-- N4 -> N7 -->
+  <path d="M 670 310 L 725 310 L 725 685 L 317 685" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- N5 -> N6 -->
+  <path d="M 240 543 L 240 583" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- N6 -> N7 -->
+  <path d="M 240 629 L 240 657" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Nodes -->
+  <!-- N1: Start -->
+  <g filter="url(#shadow)">
+    <ellipse cx="240" cy="120" rx="115" ry="28" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="240" y="124" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">N1: Start: deposit(amount)</text>
+  </g>
+
+  <!-- N2: status.equals("Closed")? -->
+  <g filter="url(#shadow)">
+    <polygon points="240,187 375,235 240,283 105,235" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="240" y="232" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="700">N2:</text>
+    <text x="240" y="248" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">status.equals("Closed")?</text>
+  </g>
+
+  <!-- N3: amount <= 0? -->
+  <g filter="url(#shadow)">
+    <polygon points="240,341 355,385 240,429 125,385" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="240" y="381" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="700">N3:</text>
+    <text x="240" y="397" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">amount &lt;= 0?</text>
+  </g>
+
+  <!-- N4: return false; -->
+  <g filter="url(#shadow)">
+    <rect x="490" y="286" width="180" height="48" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="580" y="315" text-anchor="middle" fill="#7f1d1d" font-size="13" font-weight="700">N4: return false;</text>
+  </g>
+
+  <!-- N5: balance += amount; -->
+  <g filter="url(#shadow)">
+    <rect x="135" y="495" width="210" height="48" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+    <text x="240" y="524" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">N5: balance += amount;</text>
+  </g>
+
+  <!-- N6: return true; -->
+  <g filter="url(#shadow)">
+    <rect x="155" y="585" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="240" y="612" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">N6: return true;</text>
+  </g>
+
+  <!-- N7: End -->
+  <g filter="url(#shadow)">
+    <ellipse cx="240" cy="685" rx="75" ry="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="240" y="690" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">N7: End</text>
+  </g>
+
+  <!-- Footer / Metrics & Legend -->
+  <rect x="24" y="732" width="772" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="754" fill="#0f172a" font-size="12" font-weight="700">Metrics:</text>
+  <text x="102" y="754" fill="#334155" font-size="12">Nodes (N) = 7   |   Edges (E) = 8   |   Predicate Nodes (P) = 2   |   V(G) = E - N + 2 = 3 (P + 1 = 3)   |   Basis Paths = 3</text>
+
+  <!-- Legend items -->
+  <ellipse cx="56" cy="773" rx="14" ry="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="76" y="777" fill="#334155" font-size="11.5">Start / End</text>
+
+  <polygon points="175,765 190,773 175,781 160,773" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="197" y="777" fill="#334155" font-size="11.5">Decision</text>
+
+  <rect x="268" y="766" width="22" height="14" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="296" y="777" fill="#334155" font-size="11.5">Statement</text>
+
+  <line x1="378" y1="773" x2="404" y2="773" stroke="#15803d" stroke-width="2"/>
+  <text x="410" y="777" fill="#166534" font-size="11.5" font-weight="600">True Branch</text>
+
+  <line x1="504" y1="773" x2="530" y2="773" stroke="#b91c1c" stroke-width="2"/>
+  <text x="536" y="777" fill="#991b1b" font-size="11.5" font-weight="600">False Branch</text>
+</svg>
