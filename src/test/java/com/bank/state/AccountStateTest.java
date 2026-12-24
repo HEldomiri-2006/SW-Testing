@@ -13,11 +13,16 @@ class AccountStateTest {
 
     private void checkTransition(String startState, String trigger, String expectedState) {
         Account account = new Account("ACC-1001", BALANCE, startState);
-        account.updateStatus(trigger);
-        assertEquals(expectedState, account.getStatus());
+        applyAndCheck(account, trigger, expectedState);
     }
 
-    //1.State transition matrix tests (ST01 - ST18)
+    private void applyAndCheck(Account account, String trigger, String expectedState) {
+        String startState = account.getStatus();
+        account.updateStatus(trigger);
+        assertEquals(expectedState, account.getStatus(), startState + " + " + trigger);
+    }
+
+    // ST01–ST18 check the state after each event. Valid events assume prior approval.
     @Test
     void testTransitionsFromUnverified() {
         checkTransition("Unverified", "Verify", "Verified");          // ST01
@@ -62,55 +67,63 @@ class AccountStateTest {
         assertEquals("Closed", account.getStatus());
     }
 
-    //2.State, event, and transition coverage paths (CV01 - CV03)
+    // CV01–CV03 follow a single account through each path.
 
     @Test
     void testStateCoverageAllFourStates() {                           // CV01
         Account account = new Account("ACC-1001", BALANCE, "Unverified");
         assertEquals("Unverified", account.getStatus());
 
-        account.updateStatus("Verify");
-        assertEquals("Verified", account.getStatus());
-
-        account.updateStatus("Violation");
-        assertEquals("Suspended", account.getStatus());
-
-        account.updateStatus("AdminAction");
-        assertEquals("Closed", account.getStatus());
+        applyAndCheck(account, "Verify", "Verified");
+        applyAndCheck(account, "Violation", "Suspended");
+        applyAndCheck(account, "AdminAction", "Closed");
     }
 
     @Test
     void testEventCoverageAllFourTriggers() {                         // CV02
         Account account = new Account("ACC-1001", BALANCE, "Unverified");
 
-        account.updateStatus("Verify");
-        assertEquals("Verified", account.getStatus());
-
-        account.updateStatus("Violation");
-        assertEquals("Suspended", account.getStatus());
-
-        account.updateStatus("Appeal");
-        assertEquals("Verified", account.getStatus());
-
-        account.updateStatus("AdminAction");
-        assertEquals("Closed", account.getStatus());
+        applyAndCheck(account, "Verify", "Verified");
+        applyAndCheck(account, "Violation", "Suspended");
+        applyAndCheck(account, "Appeal", "Verified");
+        applyAndCheck(account, "AdminAction", "Closed");
     }
 
     @Test
-    void testTransitionCoverageCloseFromUnverified() {                // CV03
-        Account account = new Account("ACC-1001", BALANCE, "Unverified");
-
-        account.updateStatus("AdminAction");
-        assertEquals("Closed", account.getStatus());
+    void testTransitionCoverageAllSixTransitions() {                  // CV03
+        assertAll("CV03 - all transitions after registration",
+                () -> {
+                    // P1: verify, suspend, reinstate, then close (T2, T4, T6, T5)
+                    Account p1 = new Account("ACC-1001", BALANCE, "Unverified");
+                    applyAndCheck(p1, "Verify", "Verified");
+                    applyAndCheck(p1, "Violation", "Suspended");
+                    applyAndCheck(p1, "Appeal", "Verified");
+                    applyAndCheck(p1, "AdminAction", "Closed");
+                },
+                () -> {
+                    // P2: reject during onboarding (T3)
+                    Account p2 = new Account("ACC-1002", BALANCE, "Unverified");
+                    applyAndCheck(p2, "AdminAction", "Closed");
+                },
+                () -> {
+                    // P3: verify, suspend, then close permanently (T2, T4, T7)
+                    Account p3 = new Account("ACC-1003", BALANCE, "Unverified");
+                    applyAndCheck(p3, "Verify", "Verified");
+                    applyAndCheck(p3, "Violation", "Suspended");
+                    applyAndCheck(p3, "AdminAction", "Closed");
+                });
     }
 
-    //3.State-dependent transaction tests (TX01 - TX12)
+    // TX01–TX12 check transaction permissions and balances.
 
     @Test
     void testDepositWhenUnverified() {                                // TX01 (DEF-01)
         Account account = new Account("ACC-1001", BALANCE, "Unverified");
-        assertFalse(account.deposit(AMOUNT));
-        assertEquals(100.0, account.getBalance());
+        boolean accepted = account.deposit(AMOUNT);
+
+        assertAll("TX01 (DEF-01) Unverified deposit",
+                () -> assertFalse(accepted, "Deposit accepted"),
+                () -> assertEquals(BALANCE, account.getBalance(), "Balance after deposit"));
     }
 
     @Test
@@ -130,8 +143,11 @@ class AccountStateTest {
     @Test
     void testWithdrawWhenUnverified() {                               // TX04 (DEF-02)
         Account account = new Account("ACC-1001", BALANCE, "Unverified");
-        assertFalse(account.withdraw(AMOUNT));
-        assertEquals(100.0, account.getBalance());
+        boolean accepted = account.withdraw(AMOUNT);
+
+        assertAll("TX04 (DEF-02) Unverified withdrawal",
+                () -> assertFalse(accepted, "Withdrawal accepted"),
+                () -> assertEquals(BALANCE, account.getBalance(), "Balance after withdrawal"));
     }
 
     @Test
