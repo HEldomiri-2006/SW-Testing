@@ -1,15 +1,17 @@
-# Control Flow Graphs — `Account.deposit()` and `Account.withdraw()`
+# Control Flow Graphs — `Account` (`deposit`, `withdraw`, `transfer`, `updateStatus`)
 
 Source file: [Account.java](file:///c:/Users/AHash/OneDrive/Desktop/aaa/Testing/Project/SW-Testing/src/main/java/com/bank/Account.java)  
 White-box test suite: [AccountWhiteBoxTest.java](file:///c:/Users/AHash/OneDrive/Desktop/aaa/Testing/Project/SW-Testing/src/test/java/com/bank/whitebox/AccountWhiteBoxTest.java)
 
 Visual exports in this folder:
-- `CFG_Account_deposit.svg` / `CFG_Account_deposit.drawio`
-- `CFG_Account_withdraw.svg` / `CFG_Account_withdraw.drawio`
+- `CFG_Account_deposit.png` / `CFG_Account_deposit.svg` / `CFG_Account_deposit.drawio`
+- `CFG_Account_withdraw.png` / `CFG_Account_withdraw.svg` / `CFG_Account_withdraw.drawio`
+- `CFG_Account_transfer.png` / `CFG_Account_transfer.svg` / `CFG_Account_transfer.drawio`
+- `CFG_Account_updateStatus.png` / `CFG_Account_updateStatus.svg` / `CFG_Account_updateStatus.drawio`
 
 ---
 
-## 1. `Account.deposit(double amount)` (Lines 13–19)
+## 1. `Account.deposit(double amount)` (Lines 20–26)
 
 ### Control Flow Graph
 
@@ -29,13 +31,13 @@ flowchart TD
 
 | Node | Type | Code / Statement | Source Line |
 | :--- | :--- | :--- | :--- |
-| `N1` | Start | `public boolean deposit(double amount)` | `Account.java:13` |
-| `N2` | Decision | `status.equals("Closed")` | `Account.java:14` |
-| `N3` | Decision | `amount <= 0` | `Account.java:14` |
-| `N4` | Statement | `return false;` | `Account.java:15` |
-| `N5` | Statement | `balance += amount;` | `Account.java:17` |
-| `N6` | Statement | `return true;` | `Account.java:18` |
-| `N7` | End | Method exit | `Account.java:19` |
+| `N1` | Start | `public boolean deposit(double amount)` | `Account.java:20` |
+| `N2` | Decision | `status.equals("Closed")` | `Account.java:21` |
+| `N3` | Decision | `amount <= 0` | `Account.java:21` |
+| `N4` | Statement | `return false;` | `Account.java:22` |
+| `N5` | Statement | `balance += amount;` | `Account.java:24` |
+| `N6` | Statement | `return true;` | `Account.java:25` |
+| `N7` | End | Method exit | `Account.java:26` |
 
 ### Cyclomatic Complexity
 
@@ -54,49 +56,183 @@ flowchart TD
 
 ---
 
-## 2. `Account.withdraw(double amount)` (Lines 21–27)
+## 2. `Account.withdraw(double amount)` (Lines 28–37)
 
 ### Control Flow Graph
 
 ```mermaid
 flowchart TD
     N1(["N1: Start withdraw(amount)"]) --> N2{"N2: status.equals(&quot;Closed&quot;)?"}
-    N2 -- True --> N5["N5: return false;"]
+    N2 -- True --> N6["N6: return false;"]
     N2 -- False --> N3{"N3: status.equals(&quot;Suspended&quot;)?"}
-    N3 -- True --> N5
-    N3 -- False --> N4{"N4: amount > balance?"}
-    N4 -- True --> N5
-    N4 -- False --> N6["N6: balance -= amount;"]
-    N6 --> N7["N7: return true;"]
-    N5 --> N8(["N8: End"])
-    N7 --> N8
+    N3 -- True --> N6
+    N3 -- False --> N4{"N4: amount <= 0?"}
+    N4 -- True --> N6
+    N4 -- False --> N5{"N5: amount > balance?"}
+    N5 -- True --> N6
+    N5 -- False --> N7["N7: balance -= amount;"]
+    N7 --> N8["N8: return true;"]
+    N6 --> N9(["N9: End"])
+    N8 --> N9
 ```
 
 ### Node-to-Line Mapping
 
 | Node | Type | Code / Statement | Source Line |
 | :--- | :--- | :--- | :--- |
-| `N1` | Start | `public boolean withdraw(double amount)` | `Account.java:21` |
-| `N2` | Decision | `status.equals("Closed")` | `Account.java:22` |
-| `N3` | Decision | `status.equals("Suspended")` | `Account.java:22` |
-| `N4` | Decision | `amount > balance` | `Account.java:22` |
-| `N5` | Statement | `return false;` | `Account.java:23` |
-| `N6` | Statement | `balance -= amount;` | `Account.java:25` |
-| `N7` | Statement | `return true;` | `Account.java:26` |
-| `N8` | End | Method exit | `Account.java:27` |
+| `N1` | Start | `public boolean withdraw(double amount)` | `Account.java:28` |
+| `N2` | Decision | `status.equals("Closed")` | `Account.java:29` |
+| `N3` | Decision | `status.equals("Suspended")` | `Account.java:29` |
+| `N4` | Decision | `amount <= 0` | `Account.java:29` |
+| `N5` | Decision | `amount > balance` | `Account.java:32` |
+| `N6` | Statement | `return false;` | `Account.java:30, 33` |
+| `N7` | Statement | `balance -= amount;` | `Account.java:35` |
+| `N8` | Statement | `return true;` | `Account.java:36` |
+| `N9` | End | Method exit | `Account.java:37` |
 
 ### Cyclomatic Complexity
 
-- Nodes ($N$) = **8**
-- Edges ($E$) = **10**
-- Predicate nodes ($P$) = **3** (`N2`, `N3`, `N4`)
-- $V(G) = E - N + 2 = 10 - 8 + 2 = \mathbf{4}$ (equivalently $P + 1 = 3 + 1 = \mathbf{4}$)
+- Nodes ($N$) = **9**
+- Edges ($E$) = **12**
+- Predicate nodes ($P$) = **4** (`N2`, `N3`, `N4`, `N5`)
+- $V(G) = E - N + 2 = 12 - 9 + 2 = \mathbf{5}$ (equivalently $P + 1 = 4 + 1 = \mathbf{5}$)
 
 ### Basis Paths & Test Traceability
 
 | Path ID | Independent Path | Covering JUnit Test(s) |
 | :--- | :--- | :--- |
-| **P1** | `N1 -> N2 (True) -> N5 -> N8` | `testWithdraw_ClosedAccount_ReturnsFalse` |
-| **P2** | `N1 -> N2 (False) -> N3 (True) -> N5 -> N8` | `testWithdraw_SuspendedAccount_ReturnsFalse` |
-| **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 -> N8` | `testWithdraw_OverdraftAmount_ReturnsFalse` |
-| **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 -> N7 -> N8` | `testWithdraw_VerifiedValidAmount_ReturnsTrue`, `testWithdraw_ExactBalanceBoundary_ReturnsTrue` |
+| **P1** | `N1 -> N2 (True) -> N6 -> N9` | `testWithdraw_ClosedAccount_ReturnsFalse` |
+| **P2** | `N1 -> N2 (False) -> N3 (True) -> N6 -> N9` | `testWithdraw_SuspendedAccount_ReturnsFalse` |
+| **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N6 -> N9` | `testWithdraw_NegativeAmount_ReturnsFalse`, `testWithdraw_ZeroAmount_ReturnsFalse` |
+| **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N5 (True) -> N6 -> N9` | `testWithdraw_OverdraftAmount_ReturnsFalse` |
+| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N5 (False) -> N7 -> N8 -> N9` | `testWithdraw_VerifiedValidAmount_ReturnsTrue`, `testWithdraw_ExactBalanceBoundary_ReturnsTrue` |
+
+---
+
+## 3. `Account.transfer(Account targetAccount, double amount, double transferLimit)` (Lines 39–53)
+
+### Control Flow Graph
+
+```mermaid
+flowchart TD
+    N1(["N1: Start transfer(target, amount, limit)"]) --> N2{"N2: status.equals(&quot;Closed&quot;)?"}
+    N2 -- True --> N9["N9: return false;"]
+    N2 -- False --> N3{"N3: status.equals(&quot;Suspended&quot;)?"}
+    N3 -- True --> N9
+    N3 -- False --> N4{"N4: amount <= 0?"}
+    N4 -- True --> N9
+    N4 -- False --> N5{"N5: amount > transferLimit?"}
+    N5 -- True --> N9
+    N5 -- False --> N6{"N6: amount > balance?"}
+    N6 -- True --> N9
+    N6 -- False --> N7{"N7: targetAccount == null?"}
+    N7 -- True --> N9
+    N7 -- False --> N8{"N8: target.getStatus().equals(&quot;Closed&quot;)?"}
+    N8 -- True --> N9
+    N8 -- False --> N10["N10: this.balance -= amount;"]
+    N10 --> N11["N11: targetAccount.deposit(amount);"]
+    N11 --> N12["N12: return true;"]
+    N9 --> N13(["N13: End"])
+    N12 --> N13
+```
+
+### Node-to-Line Mapping
+
+| Node | Type | Code / Statement | Source Line |
+| :--- | :--- | :--- | :--- |
+| `N1` | Start | `public boolean transfer(Account targetAccount, double amount, double transferLimit)` | `Account.java:39` |
+| `N2` | Decision | `status.equals("Closed")` | `Account.java:40` |
+| `N3` | Decision | `status.equals("Suspended")` | `Account.java:40` |
+| `N4` | Decision | `amount <= 0` | `Account.java:43` |
+| `N5` | Decision | `amount > transferLimit` | `Account.java:43` |
+| `N6` | Decision | `amount > balance` | `Account.java:43` |
+| `N7` | Decision | `targetAccount == null` | `Account.java:46` |
+| `N8` | Decision | `targetAccount.getStatus().equals("Closed")` | `Account.java:46` |
+| `N9` | Statement | `return false;` | `Account.java:41, 44, 47` |
+| `N10` | Statement | `this.balance -= amount;` | `Account.java:50` |
+| `N11` | Statement | `targetAccount.deposit(amount);` | `Account.java:51` |
+| `N12` | Statement | `return true;` | `Account.java:52` |
+| `N13` | End | Method exit | `Account.java:53` |
+
+### Cyclomatic Complexity
+
+- Nodes ($N$) = **13**
+- Edges ($E$) = **19**
+- Predicate nodes ($P$) = **7** (`N2`–`N8`)
+- $V(G) = E - N + 2 = 19 - 13 + 2 = \mathbf{8}$ (equivalently $P + 1 = 7 + 1 = \mathbf{8}$)
+
+### Basis Paths & Test Traceability
+
+| Path ID | Independent Path | Covering JUnit Test(s) |
+| :--- | :--- | :--- |
+| **P1** | `N1 -> N2 (True) -> N9 -> N13` | `testTransfer_ClosedSourceAccount_ReturnsFalse` |
+| **P2** | `N1 -> N2 (False) -> N3 (True) -> N9 -> N13` | `testTransfer_SuspendedSourceAccount_ReturnsFalse` |
+| **P3** | `N1 -> ... -> N3 (False) -> N4 (True) -> N9 -> N13` | `testTransfer_NegativeAmount_ReturnsFalse`, `testTransfer_ZeroAmount_ReturnsFalse` |
+| **P4** | `N1 -> ... -> N4 (False) -> N5 (True) -> N9 -> N13` | `testTransfer_ExceedsTransferLimit_ReturnsFalse` |
+| **P5** | `N1 -> ... -> N5 (False) -> N6 (True) -> N9 -> N13` | `testTransfer_ExceedsBalance_ReturnsFalse` |
+| **P6** | `N1 -> ... -> N6 (False) -> N7 (True) -> N9 -> N13` | `testTransfer_NullTargetAccount_ReturnsFalse` |
+| **P7** | `N1 -> ... -> N7 (False) -> N8 (True) -> N9 -> N13` | `testTransfer_ClosedTargetAccount_ReturnsFalse` |
+| **P8** | `N1 -> ... -> N8 (False) -> N10 -> N11 -> N12 -> N13` | `testTransfer_ValidAmount_ReturnsTrue`, `testTransfer_ExactLimitAndBalanceBoundary_ReturnsTrue` |
+
+---
+
+## 4. `Account.updateStatus(String trigger)` (Lines 55–73)
+
+### Control Flow Graph
+
+```mermaid
+flowchart TD
+    N1(["N1: Start updateStatus(trigger)"]) --> N2{"N2: switch (trigger)"}
+    N2 -- "&quot;Verify&quot;" --> N3{"N3: status.equals(&quot;Unverified&quot;)?"}
+    N3 -- True --> N4["N4: status = &quot;Verified&quot;;"]
+    N3 -- False --> N11(["N11: End"])
+    N4 --> N11
+    N2 -- "&quot;Violation&quot;" --> N5{"N5: status.equals(&quot;Verified&quot;)?"}
+    N5 -- True --> N6["N6: status = &quot;Suspended&quot;;"]
+    N5 -- False --> N11
+    N6 --> N11
+    N2 -- "&quot;AdminAction&quot;" --> N7["N7: status = &quot;Closed&quot;;"]
+    N7 --> N11
+    N2 -- "&quot;Appeal&quot;" --> N8{"N8: status.equals(&quot;Suspended&quot;)?"}
+    N8 -- True --> N9["N9: status = &quot;Verified&quot;;"]
+    N8 -- False --> N11
+    N9 --> N11
+    N2 -- "default" --> N10["N10: No change (break)"]
+    N10 --> N11
+```
+
+### Node-to-Line Mapping
+
+| Node | Type | Code / Statement | Source Line |
+| :--- | :--- | :--- | :--- |
+| `N1` | Start | `public void updateStatus(String trigger)` | `Account.java:55` |
+| `N2` | Decision | `switch (trigger)` | `Account.java:56` |
+| `N3` | Decision | `if (this.status.equals("Unverified"))` (`case "Verify"`) | `Account.java:58` |
+| `N4` | Statement | `this.status = "Verified";` | `Account.java:58` |
+| `N5` | Decision | `if (this.status.equals("Verified"))` (`case "Violation"`) | `Account.java:61` |
+| `N6` | Statement | `this.status = "Suspended";` | `Account.java:61` |
+| `N7` | Statement | `this.status = "Closed";` (`case "AdminAction"`) | `Account.java:64` |
+| `N8` | Decision | `if (this.status.equals("Suspended"))` (`case "Appeal"`) | `Account.java:67` |
+| `N9` | Statement | `this.status = "Verified";` | `Account.java:67` |
+| `N10` | Statement | `default: break;` (no change) | `Account.java:69–71` |
+| `N11` | End | Method exit | `Account.java:73` |
+
+### Cyclomatic Complexity
+
+- Nodes ($N$) = **11**
+- Edges ($E$) = **17**
+- Decision points: `switch` with 5 outgoing branches (`N2`) + 3 `if` predicates (`N3`, `N5`, `N8`)
+- $V(G) = E - N + 2 = 17 - 11 + 2 = \mathbf{8}$
+
+### Basis Paths & Test Traceability
+
+| Path ID | Independent Path | Covering JUnit Test(s) |
+| :--- | :--- | :--- |
+| **P1** | `N1 -> N2 ("Verify") -> N3 (True) -> N4 -> N11` | `testUpdateStatus_VerifyFromUnverified_TransitionsToVerified` |
+| **P2** | `N1 -> N2 ("Verify") -> N3 (False) -> N11` | `testUpdateStatus_VerifyFromVerified_RemainsUnchanged` |
+| **P3** | `N1 -> N2 ("Violation") -> N5 (True) -> N6 -> N11` | `testUpdateStatus_ViolationFromVerified_TransitionsToSuspended` |
+| **P4** | `N1 -> N2 ("Violation") -> N5 (False) -> N11` | `testUpdateStatus_ViolationFromUnverified_RemainsUnchanged` |
+| **P5** | `N1 -> N2 ("AdminAction") -> N7 -> N11` | `testUpdateStatus_AdminAction_TransitionsToClosed` |
+| **P6** | `N1 -> N2 ("Appeal") -> N8 (True) -> N9 -> N11` | `testUpdateStatus_AppealFromSuspended_TransitionsToVerified` |
+| **P7** | `N1 -> N2 ("Appeal") -> N8 (False) -> N11` | `testUpdateStatus_AppealFromClosed_RemainsUnchanged` |
+| **P8** | `N1 -> N2 (default) -> N10 -> N11` | `testUpdateStatus_InvalidTrigger_RemainsUnchanged` |

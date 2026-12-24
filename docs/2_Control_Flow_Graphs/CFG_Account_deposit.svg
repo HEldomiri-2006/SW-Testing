@@ -20,7 +20,7 @@
   <!-- Header -->
   <rect x="0" y="0" width="820" height="68" fill="#0f172a"/>
   <text x="410" y="30" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700">Control Flow Graph — Account.deposit(double amount)</text>
-  <text x="410" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 13–19)  |  Cyclomatic Complexity V(G) = 3</text>
+  <text x="410" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 20–26)  |  Cyclomatic Complexity V(G) = 3</text>
 
   <!-- Edges -->
   <!-- N1 -> N2 -->

@@ -59,11 +59,11 @@ flowchart TD
 
 | Path ID | Independent Path | Covering JUnit Test(s) |
 | :--- | :--- | :--- |
-| **P1** | `N1 -> N2 (True) -> N8 -> N10` | `testValidate_ClosedAccount_ReturnsFalse` |
-| **P2** | `N1 -> N2 (False) -> N3 (True) -> N8 -> N10` | `testValidate_NegativeAmount_ReturnsFalse`, `testValidate_ZeroAmount_ReturnsFalse` |
-| **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (True) -> N8 -> N10` | `testValidate_SuspendedAndAmountOver100_ReturnsFalse` |
-| **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (True) -> N8 -> N10` | `testValidate_LowCreditAndAmountOver500_ReturnsFalse` |
-| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (False) -> N9 -> N10` | `testValidate_VerifiedAndCreditScoreAt600BoundaryHighAmount_ReturnsTrue`, `testValidate_VerifiedHighCreditStandardAmount_ReturnsTrue` |
-| **P6** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testValidate_LowCreditAndAmountAt500Boundary_ReturnsTrue` |
-| **P7** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (False) -> N9 -> N10` | `testValidate_SuspendedAndAmountAt100Boundary_HighCredit_ReturnsTrue` |
-| *Extra* | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testValidate_SuspendedAndAmountUnder100_LowCredit_ReturnsTrue` |
+| **P1** | `N1 -> N2 (True) -> N8 -> N10` | `testClosedAccount` |
+| **P2** | `N1 -> N2 (False) -> N3 (True) -> N8 -> N10` | `testNegativeAmount`, `testZeroAmount` |
+| **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (True) -> N8 -> N10` | `testSuspendedOver100` |
+| **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (True) -> N8 -> N10` | `testLowCreditOver500` |
+| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (False) -> N9 -> N10` | `testCreditScoreAt600Boundary`, `testValidTransaction` |
+| **P6** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testLowCreditAt500Boundary` |
+| **P7** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (False) -> N9 -> N10` | `testSuspendedAt100Boundary` |
+| *Extra* | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testSuspendedLowCreditUnder100` |

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="945" viewBox="0 0 840 945" font-family="Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1095" viewBox="0 0 840 1095" font-family="Segoe UI, Arial, sans-serif">
   <defs>
     <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
@@ -15,19 +15,19 @@
   </defs>
 
   <!-- Background -->
-  <rect width="840" height="945" fill="#ffffff"/>
+  <rect width="840" height="1095" fill="#ffffff"/>
 
   <!-- Header -->
   <rect x="0" y="0" width="840" height="68" fill="#0f172a"/>
   <text x="420" y="30" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700">Control Flow Graph — Account.withdraw(double amount)</text>
-  <text x="420" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 21–27)  |  Cyclomatic Complexity V(G) = 4</text>
+  <text x="420" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 28–37)  |  Cyclomatic Complexity V(G) = 5</text>
 
   <!-- Edges -->
   <!-- N1 -> N2 -->
   <path d="M 240 148 L 240 185" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
 
-  <!-- N2 -> N5 (True) -->
-  <path d="M 375 235 L 590 235 L 590 359" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <!-- N2 -> N6 (True) -->
+  <path d="M 375 235 L 590 235 L 590 434" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
   <rect x="462" y="217" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
   <text x="484" y="231" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
 
@@ -36,34 +36,44 @@
   <rect x="248" y="298" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
   <text x="272" y="312" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
 
-  <!-- N3 -> N5 (True) -->
-  <path d="M 385 385 L 498 385" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
-  <rect x="420" y="367" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
-  <text x="442" y="381" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+  <!-- N3 -> N6 (True) -->
+  <path d="M 385 385 L 455 385 L 455 448 L 498 448" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="398" y="367" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="420" y="381" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
 
   <!-- N3 -> N4 (False) -->
   <path d="M 240 435 L 240 487" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
   <rect x="248" y="451" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
   <text x="272" y="465" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
 
-  <!-- N4 -> N5 (True) -->
-  <path d="M 360 535 L 590 535 L 590 411" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
-  <rect x="462" y="517" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
-  <text x="484" y="531" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+  <!-- N4 -> N6 (True) -->
+  <path d="M 360 535 L 455 535 L 455 472 L 498 472" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="386" y="517" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="408" y="531" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
 
-  <!-- N4 -> N6 (False) -->
-  <path d="M 240 581 L 240 638" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
-  <rect x="248" y="600" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
-  <text x="272" y="614" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+  <!-- N4 -> N5 (False) -->
+  <path d="M 240 581 L 240 637" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="248" y="599" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="272" y="613" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
 
-  <!-- N5 -> N8 -->
-  <path d="M 680 385 L 745 385 L 745 830 L 317 830" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <!-- N5 -> N6 (True) -->
+  <path d="M 360 685 L 590 685 L 590 486" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <rect x="462" y="667" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="484" y="681" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
 
-  <!-- N6 -> N7 -->
-  <path d="M 240 688 L 240 728" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <!-- N5 -> N7 (False) -->
+  <path d="M 240 731 L 240 788" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="248" y="750" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="272" y="764" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <!-- N6 -> N9 -->
+  <path d="M 680 460 L 745 460 L 745 980 L 317 980" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
 
   <!-- N7 -> N8 -->
-  <path d="M 240 774 L 240 802" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <path d="M 240 838 L 240 878" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- N8 -> N9 -->
+  <path d="M 240 924 L 240 952" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
 
   <!-- Nodes -->
   <!-- N1: Start -->
@@ -86,55 +96,62 @@
     <text x="240" y="397" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">status.equals("Suspended")?</text>
   </g>
 
-  <!-- N4: amount > balance? -->
+  <!-- N4: amount <= 0? -->
   <g filter="url(#shadow)">
     <polygon points="240,489 360,535 240,581 120,535" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
     <text x="240" y="531" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="700">N4:</text>
-    <text x="240" y="547" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">amount &gt; balance?</text>
+    <text x="240" y="547" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">amount &lt;= 0?</text>
   </g>
 
-  <!-- N5: return false; -->
+  <!-- N5: amount > balance? -->
   <g filter="url(#shadow)">
-    <rect x="500" y="361" width="180" height="48" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-    <text x="590" y="390" text-anchor="middle" fill="#7f1d1d" font-size="13" font-weight="700">N5: return false;</text>
+    <polygon points="240,639 360,685 240,731 120,685" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="240" y="681" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="700">N5:</text>
+    <text x="240" y="697" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="600">amount &gt; balance?</text>
   </g>
 
-  <!-- N6: balance -= amount; -->
+  <!-- N6: return false; -->
   <g filter="url(#shadow)">
-    <rect x="135" y="640" width="210" height="48" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
-    <text x="240" y="669" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">N6: balance -= amount;</text>
+    <rect x="500" y="436" width="180" height="48" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="590" y="465" text-anchor="middle" fill="#7f1d1d" font-size="13" font-weight="700">N6: return false;</text>
   </g>
 
-  <!-- N7: return true; -->
+  <!-- N7: balance -= amount; -->
   <g filter="url(#shadow)">
-    <rect x="155" y="730" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-    <text x="240" y="757" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">N7: return true;</text>
+    <rect x="135" y="790" width="210" height="48" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+    <text x="240" y="819" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">N7: balance -= amount;</text>
   </g>
 
-  <!-- N8: End -->
+  <!-- N8: return true; -->
   <g filter="url(#shadow)">
-    <ellipse cx="240" cy="830" rx="75" ry="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
-    <text x="240" y="835" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">N8: End</text>
+    <rect x="155" y="880" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="240" y="907" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">N8: return true;</text>
+  </g>
+
+  <!-- N9: End -->
+  <g filter="url(#shadow)">
+    <ellipse cx="240" cy="980" rx="75" ry="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="240" y="985" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">N9: End</text>
   </g>
 
   <!-- Footer / Metrics & Legend -->
-  <rect x="24" y="876" width="792" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="42" y="898" fill="#0f172a" font-size="12" font-weight="700">Metrics:</text>
-  <text x="102" y="898" fill="#334155" font-size="12">Nodes (N) = 8   |   Edges (E) = 10   |   Predicate Nodes (P) = 3   |   V(G) = E - N + 2 = 4 (P + 1 = 4)   |   Basis Paths = 4</text>
+  <rect x="24" y="1026" width="792" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="1048" fill="#0f172a" font-size="12" font-weight="700">Metrics:</text>
+  <text x="102" y="1048" fill="#334155" font-size="12">Nodes (N) = 9   |   Edges (E) = 12   |   Predicate Nodes (P) = 4   |   V(G) = E - N + 2 = 5 (P + 1 = 5)   |   Basis Paths = 5</text>
 
   <!-- Legend items -->
-  <ellipse cx="56" cy="917" rx="14" ry="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="76" y="921" fill="#334155" font-size="11.5">Start / End</text>
+  <ellipse cx="56" cy="1067" rx="14" ry="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="76" y="1071" fill="#334155" font-size="11.5">Start / End</text>
 
-  <polygon points="175,909 190,917 175,925 160,917" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
-  <text x="197" y="921" fill="#334155" font-size="11.5">Decision</text>
+  <polygon points="175,1059 190,1067 175,1075 160,1067" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="197" y="1071" fill="#334155" font-size="11.5">Decision</text>
 
-  <rect x="268" y="910" width="22" height="14" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-  <text x="296" y="921" fill="#334155" font-size="11.5">Statement</text>
+  <rect x="268" y="1060" width="22" height="14" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="296" y="1071" fill="#334155" font-size="11.5">Statement</text>
 
-  <line x1="378" y1="917" x2="404" y2="917" stroke="#15803d" stroke-width="2"/>
-  <text x="410" y="921" fill="#166534" font-size="11.5" font-weight="600">True Branch</text>
+  <line x1="378" y1="1067" x2="404" y2="1067" stroke="#15803d" stroke-width="2"/>
+  <text x="410" y="1071" fill="#166534" font-size="11.5" font-weight="600">True Branch</text>
 
-  <line x1="504" y1="917" x2="530" y2="917" stroke="#b91c1c" stroke-width="2"/>
-  <text x="536" y="921" fill="#991b1b" font-size="11.5" font-weight="600">False Branch</text>
+  <line x1="504" y1="1067" x2="530" y2="1067" stroke="#b91c1c" stroke-width="2"/>
+  <text x="536" y="1071" fill="#991b1b" font-size="11.5" font-weight="600">False Branch</text>
 </svg>

@@ -1,80 +1,69 @@
 package com.bank.whitebox;
 
-import com.bank.TransactionProcessor;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static com.bank.TransactionProcessor.validateTransactionMetrics;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TransactionProcessorTest {
 
-    // Covers Branch [line 7]: status.equals("Closed") == true -> Path P1: N1->N2(T)->N8->N10
+    // Branch: status == "Closed" -> true
     @Test
-    @DisplayName("validateTransactionMetrics: Closed account returns false")
-    void testValidate_ClosedAccount_ReturnsFalse() {
-        assertFalse(TransactionProcessor.validateTransactionMetrics(50.0, 1000.0, "Closed", 750));
+    void testClosedAccount() {
+        assertFalse(validateTransactionMetrics(50, 1000, "Closed", 750));
     }
 
-    // Covers Branch [line 10]: Closed == false, amount <= 0 == true (negative) -> Path P2: N1->N2(F)->N3(T)->N8->N10
+    // Branch: amount <= 0 -> true (negative)
     @Test
-    @DisplayName("validateTransactionMetrics: Negative amount returns false")
-    void testValidate_NegativeAmount_ReturnsFalse() {
-        assertFalse(TransactionProcessor.validateTransactionMetrics(-50.0, 1000.0, "Verified", 750));
+    void testNegativeAmount() {
+        assertFalse(validateTransactionMetrics(-50, 1000, "Verified", 750));
     }
 
-    // Covers Branch [line 10]: Closed == false, amount <= 0 == true (zero boundary) -> Path P2: N1->N2(F)->N3(T)->N8->N10
+    // Branch: amount <= 0 -> true (zero)
     @Test
-    @DisplayName("validateTransactionMetrics: Zero amount boundary returns false")
-    void testValidate_ZeroAmount_ReturnsFalse() {
-        assertFalse(TransactionProcessor.validateTransactionMetrics(0.0, 1000.0, "Verified", 750));
+    void testZeroAmount() {
+        assertFalse(validateTransactionMetrics(0, 1000, "Verified", 750));
     }
 
-    // Covers Branch [line 13]: status.equals("Suspended") == true, amount > 100.0 == true -> Path P3: N1->N2(F)->N3(F)->N4(T)->N5(T)->N8->N10
+    // Branch: Suspended && amount > 100 -> true
     @Test
-    @DisplayName("validateTransactionMetrics: Suspended account with amount > 100 returns false")
-    void testValidate_SuspendedAndAmountOver100_ReturnsFalse() {
-        assertFalse(TransactionProcessor.validateTransactionMetrics(150.0, 1000.0, "Suspended", 750));
+    void testSuspendedOver100() {
+        assertFalse(validateTransactionMetrics(150, 1000, "Suspended", 750));
     }
 
-    // Covers Branch [line 13, 16]: Suspended == true, amount > 100.0 == false (boundary 100.0), creditScore < 600 == false -> Path P7: N1->N2(F)->N3(F)->N4(T)->N5(F)->N6(F)->N9->N10
+    // Branch: Suspended && amount > 100 -> false (boundary 100)
     @Test
-    @DisplayName("validateTransactionMetrics: Suspended account at 100.0 boundary with high credit returns true")
-    void testValidate_SuspendedAndAmountAt100Boundary_HighCredit_ReturnsTrue() {
-        assertTrue(TransactionProcessor.validateTransactionMetrics(100.0, 1000.0, "Suspended", 700));
+    void testSuspendedAt100Boundary() {
+        assertTrue(validateTransactionMetrics(100, 1000, "Suspended", 700));
     }
 
-    // Covers Branch [line 13, 16]: Suspended == true, amount > 100.0 == false, creditScore < 600 == true, amount > 500.0 == false -> Path N1->N2(F)->N3(F)->N4(T)->N5(F)->N6(T)->N7(F)->N9->N10
+    // Branch: Suspended (amount <= 100) & creditScore < 600 (amount <= 500) -> false
     @Test
-    @DisplayName("validateTransactionMetrics: Suspended account with amount <= 100 and low credit returns true")
-    void testValidate_SuspendedAndAmountUnder100_LowCredit_ReturnsTrue() {
-        assertTrue(TransactionProcessor.validateTransactionMetrics(50.0, 1000.0, "Suspended", 500));
+    void testSuspendedLowCreditUnder100() {
+        assertTrue(validateTransactionMetrics(50, 1000, "Suspended", 500));
     }
 
-    // Covers Branch [line 16]: Suspended == false, creditScore < 600 == true, amount > 500.0 == true -> Path P4: N1->N2(F)->N3(F)->N4(F)->N6(T)->N7(T)->N8->N10
+    // Branch: creditScore < 600 && amount > 500 -> true
     @Test
-    @DisplayName("validateTransactionMetrics: Low credit score (< 600) with amount > 500 returns false")
-    void testValidate_LowCreditAndAmountOver500_ReturnsFalse() {
-        assertFalse(TransactionProcessor.validateTransactionMetrics(600.0, 1000.0, "Verified", 550));
+    void testLowCreditOver500() {
+        assertFalse(validateTransactionMetrics(600, 1000, "Verified", 550));
     }
 
-    // Covers Branch [line 16]: Suspended == false, creditScore < 600 == true, amount > 500.0 == false (boundary 500.0) -> Path P6: N1->N2(F)->N3(F)->N4(F)->N6(T)->N7(F)->N9->N10
+    // Branch: creditScore < 600 && amount > 500 -> false (boundary 500)
     @Test
-    @DisplayName("validateTransactionMetrics: Low credit score (< 600) at 500.0 boundary returns true")
-    void testValidate_LowCreditAndAmountAt500Boundary_ReturnsTrue() {
-        assertTrue(TransactionProcessor.validateTransactionMetrics(500.0, 1000.0, "Verified", 599));
+    void testLowCreditAt500Boundary() {
+        assertTrue(validateTransactionMetrics(500, 1000, "Verified", 599));
     }
 
-    // Covers Branch [line 16]: Suspended == false, creditScore < 600 == false (boundary 600) -> Path P5: N1->N2(F)->N3(F)->N4(F)->N6(F)->N9->N10
+    // Branch: creditScore < 600 -> false (boundary 600)
     @Test
-    @DisplayName("validateTransactionMetrics: Verified account at creditScore 600 boundary with high amount returns true")
-    void testValidate_VerifiedAndCreditScoreAt600BoundaryHighAmount_ReturnsTrue() {
-        assertTrue(TransactionProcessor.validateTransactionMetrics(1000.0, 2000.0, "Verified", 600));
+    void testCreditScoreAt600Boundary() {
+        assertTrue(validateTransactionMetrics(1000, 2000, "Verified", 600));
     }
 
-    // Covers Branch [line 13, 16]: Suspended == false, creditScore < 600 == false -> Path P5: N1->N2(F)->N3(F)->N4(F)->N6(F)->N9->N10
+    // Branch: all checks false -> valid transaction
     @Test
-    @DisplayName("validateTransactionMetrics: Verified account with high credit and standard amount returns true")
-    void testValidate_VerifiedHighCreditStandardAmount_ReturnsTrue() {
-        assertTrue(TransactionProcessor.validateTransactionMetrics(250.0, 1000.0, "Verified", 750));
+    void testValidTransaction() {
+        assertTrue(validateTransactionMetrics(250, 1000, "Verified", 750));
     }
 }
