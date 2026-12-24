@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="1510" viewBox="0 0 860 1510" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="860" height="1510" fill="#ffffff"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="860" height="68" fill="#0f172a"/>
+  <text x="430" y="30" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700">Control Flow Graph — Account.transfer(target, amount, limit)</text>
+  <text x="430" y="52" text-anchor="middle" fill="#cbd5e1" font-size="12">src/main/java/com/bank/Account.java (Lines 39–53)  |  Cyclomatic Complexity V(G) = 8</text>
+
+  <!-- Edges -->
+  <!-- Spine edges -->
+  <path d="M 250 146 L 250 179" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- False edges along spine -->
+  <path d="M 250 267 L 250 309" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="277" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="291" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 397 L 250 441" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="408" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="422" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 525 L 250 569" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="536" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="550" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 657 L 250 701" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="668" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="682" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 785 L 250 829" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="796" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="810" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 917 L 250 956" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="925" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="939" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <path d="M 250 1050 L 250 1096" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <rect x="258" y="1062" width="48" height="20" rx="4" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="282" y="1076" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">False</text>
+
+  <!-- True branches to collector bus (x=525) -->
+  <line x1="525" y1="224" x2="525" y2="1004" stroke="#15803d" stroke-width="2"/>
+  <path d="M 385 224 L 525 224" fill="none" stroke="#15803d" stroke-width="2"/>
+  <rect x="434" y="206" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="220" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 395 354 L 525 354" fill="none" stroke="#15803d" stroke-width="2"/>
+  <circle cx="525" cy="354" r="3.5" fill="#15803d"/>
+  <rect x="434" y="336" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="350" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 370 484 L 525 484" fill="none" stroke="#15803d" stroke-width="2"/>
+  <circle cx="525" cy="484" r="3.5" fill="#15803d"/>
+  <rect x="434" y="466" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="480" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 390 614 L 578 614" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <circle cx="525" cy="614" r="3.5" fill="#15803d"/>
+  <rect x="434" y="596" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="610" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 375 744 L 525 744" fill="none" stroke="#15803d" stroke-width="2"/>
+  <circle cx="525" cy="744" r="3.5" fill="#15803d"/>
+  <rect x="434" y="726" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="740" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 385 874 L 525 874" fill="none" stroke="#15803d" stroke-width="2"/>
+  <circle cx="525" cy="874" r="3.5" fill="#15803d"/>
+  <rect x="434" y="856" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="870" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <path d="M 410 1004 L 525 1004" fill="none" stroke="#15803d" stroke-width="2"/>
+  <rect x="434" y="986" width="44" height="20" rx="4" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="456" y="1000" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">True</text>
+
+  <!-- N9 -> N13 -->
+  <path d="M 750 614 L 805 614 L 805 1362 L 332 1362" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- N10 -> N11 -> N12 -> N13 -->
+  <path d="M 250 1144 L 250 1176" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <path d="M 250 1224 L 250 1256" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <path d="M 250 1302 L 250 1334" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Nodes -->
+  <g filter="url(#shadow)">
+    <ellipse cx="250" cy="118" rx="140" ry="28" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="250" y="122" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="700">N1: Start: transfer(target, amount, limit)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,181 385,224 250,267 115,224" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="220" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N2:</text>
+    <text x="250" y="236" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">status.equals("Closed")?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,311 395,354 250,397 105,354" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="350" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N3:</text>
+    <text x="250" y="366" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">status.equals("Suspended")?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,443 370,484 250,525 130,484" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="480" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N4:</text>
+    <text x="250" y="496" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">amount &lt;= 0?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,571 390,614 250,657 110,614" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="610" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N5:</text>
+    <text x="250" y="626" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">amount &gt; transferLimit?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,703 375,744 250,785 125,744" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="740" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N6:</text>
+    <text x="250" y="756" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">amount &gt; balance?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,831 385,874 250,917 115,874" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="870" text-anchor="middle" fill="#713f12" font-size="12" font-weight="700">N7:</text>
+    <text x="250" y="886" text-anchor="middle" fill="#713f12" font-size="12" font-weight="600">targetAccount == null?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="250,958 410,1004 250,1050 90,1004" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="250" y="998" text-anchor="middle" fill="#713f12" font-size="11.5" font-weight="700">N8:</text>
+    <text x="250" y="1014" text-anchor="middle" fill="#713f12" font-size="11.5" font-weight="600">target.getStatus().equals("Closed")?</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="580" y="590" width="170" height="48" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="665" y="619" text-anchor="middle" fill="#7f1d1d" font-size="13" font-weight="700">N9: return false;</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="135" y="1098" width="230" height="46" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+    <text x="250" y="1126" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">N10: this.balance -= amount;</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="120" y="1178" width="260" height="46" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+    <text x="250" y="1206" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">N11: targetAccount.deposit(amount);</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="165" y="1258" width="170" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="250" y="1285" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">N12: return true;</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <ellipse cx="250" cy="1362" rx="80" ry="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="250" y="1367" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">N13: End</text>
+  </g>
+
+  <!-- Footer / Metrics & Legend -->
+  <rect x="24" y="1420" width="812" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="1444" fill="#0f172a" font-size="12" font-weight="700">Metrics:</text>
+  <text x="102" y="1444" fill="#334155" font-size="12">Nodes (N) = 13   |   Edges (E) = 19   |   Predicate Nodes (P) = 7   |   V(G) = E - N + 2 = 8 (P + 1 = 8)   |   Basis Paths = 8</text>
+
+  <ellipse cx="56" cy="1466" rx="14" ry="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="76" y="1470" fill="#334155" font-size="11.5">Start / End</text>
+
+  <polygon points="175,1458 190,1466 175,1474 160,1466" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="197" y="1470" fill="#334155" font-size="11.5">Decision</text>
+
+  <rect x="268" y="1459" width="22" height="14" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="296" y="1470" fill="#334155" font-size="11.5">Statement</text>
+
+  <line x1="378" y1="1466" x2="404" y2="1466" stroke="#15803d" stroke-width="2"/>
+  <text x="410" y="1470" fill="#166534" font-size="11.5" font-weight="600">True Branch</text>
+
+  <line x1="504" y1="1466" x2="530" y2="1466" stroke="#b91c1c" stroke-width="2"/>
+  <text x="536" y="1470" fill="#991b1b" font-size="11.5" font-weight="600">False Branch</text>
+</svg>
