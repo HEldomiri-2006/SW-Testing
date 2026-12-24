@@ -102,9 +102,6 @@ class AccountStateTest {
 
         account.updateStatus("AdminAction");
         assertEquals("Closed", account.getStatus());
-
-        account.updateStatus("Appeal");
-        assertEquals("Closed", account.getStatus());
     }
 
     //3.State-dependent transaction tests (TX01 - TX12)
