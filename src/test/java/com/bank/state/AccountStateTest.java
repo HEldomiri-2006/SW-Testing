@@ -125,7 +125,7 @@ class AccountStateTest {
                 });
     }
 
-    // TX01–TX12 check transaction permissions and balances.
+    // TX01–TX15 check transaction permissions and balances.
 
     @Test
     void testDepositWhenUnverified() {                                // TX01 (DEF-01)
@@ -196,30 +196,21 @@ class AccountStateTest {
     void testTransferWhenSuspended() {                                // TX09
         Account source = new Account("ACC-1001", BALANCE, "Suspended");
         Account target = new Account("ACC-1002", BALANCE, "Verified");
-
-        assertFalse(source.transfer(target, AMOUNT, LIMIT));
-        assertEquals(100.0, source.getBalance());
-        assertEquals(100.0, target.getBalance());
+        checkBlockedTransfer(source, target);
     }
 
     @Test
     void testTransferWhenClosed() {                                   // TX10
         Account source = new Account("ACC-1001", BALANCE, "Closed");
         Account target = new Account("ACC-1002", BALANCE, "Verified");
-
-        assertFalse(source.transfer(target, AMOUNT, LIMIT));
-        assertEquals(100.0, source.getBalance());
-        assertEquals(100.0, target.getBalance());
+        checkBlockedTransfer(source, target);
     }
 
     @Test
     void testTransferToClosedTarget() {                               // TX11
         Account source = new Account("ACC-1001", BALANCE, "Verified");
         Account target = new Account("ACC-1002", BALANCE, "Closed");
-
-        assertFalse(source.transfer(target, AMOUNT, LIMIT));
-        assertEquals(100.0, source.getBalance());
-        assertEquals(100.0, target.getBalance());
+        checkBlockedTransfer(source, target);
     }
 
     @Test
@@ -235,5 +226,40 @@ class AccountStateTest {
         assertEquals("Verified", account.getStatus());
         assertTrue(account.withdraw(AMOUNT));
         assertEquals(80.0, account.getBalance());
+    }
+
+    // TX13 interprets "view-only" as blocking deposits during suspension.
+    @Test
+    void testDepositWhenSuspended() {                                // TX13
+        Account account = new Account("ACC-1001", BALANCE, "Suspended");
+        boolean accepted = account.deposit(AMOUNT);
+
+        assertAll("TX13 Suspended deposit",
+                () -> assertFalse(accepted, "Deposit accepted"),
+                () -> assertEquals(BALANCE, account.getBalance(), "Balance after deposit"));
+    }
+
+    // TX14 and TX15 assume the Unverified withdrawal and deposit rules extend to transfers.
+    @Test
+    void testTransferFromUnverified() {                              // TX14
+        Account source = new Account("ACC-1001", BALANCE, "Unverified");
+        Account target = new Account("ACC-1002", BALANCE, "Verified");
+        checkBlockedTransfer(source, target);
+    }
+
+    @Test
+    void testTransferToUnverified() {                                // TX15
+        Account source = new Account("ACC-1001", BALANCE, "Verified");
+        Account target = new Account("ACC-1002", BALANCE, "Unverified");
+        checkBlockedTransfer(source, target);
+    }
+
+    private void checkBlockedTransfer(Account source, Account target) {
+        boolean accepted = source.transfer(target, AMOUNT, LIMIT);
+
+        assertAll(source.getStatus() + " to " + target.getStatus(),
+                () -> assertFalse(accepted, "Transfer accepted"),
+                () -> assertEquals(BALANCE, source.getBalance(), "Sender balance"),
+                () -> assertEquals(BALANCE, target.getBalance(), "Recipient balance"));
     }
 }
