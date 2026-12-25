@@ -1,125 +1,352 @@
 package com.bank.integration;
 
 import com.bank.Account;
-import com.bank.AccountRepository;
 import com.bank.AccountService;
 import com.bank.ClientController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
-@DisplayName("Banking System Integration Tests (GUI -> ClientController -> AccountService -> Account)")
+@DisplayName("Banking Integration Tests (Aligned with INTEGRATION_TEST_PLAN.md: INT-01 to INT-23)")
 class BankingIntegrationTest {
 
     // =========================================================================
-    // GROUP A: Mocked Integration Tests using Mockito (IT01 - IT06)
-    // Verifies how layers communicate without needing a real database.
+    // MANUAL WRITTEN MOCKS (Plain Java — no Mockito framework)
+    // Stub configurable return values AND record every call count & argument.
     // =========================================================================
-    @Nested
-    @ExtendWith(MockitoExtension.class)
-    @DisplayName("Group A: Mocked Collaboration Tests (Mockito)")
-    class MockedIntegrationTests {
 
-        @Mock
-        private AccountService mockAccountService;
+    static class MockAccountService extends AccountService {
+        boolean depositResult = true;
+        boolean withdrawalResult = true;
+        final Map<String, Account> stubbedAccounts = new HashMap<>();
 
-        @InjectMocks
-        private ClientController controller;
+        int depositCallCount = 0;
+        String lastDepositAccount;
+        double lastDepositAmount;
 
-        @Mock
-        private AccountRepository mockRepository;
+        int withdrawalCallCount = 0;
+        String lastWithdrawalAccount;
+        double lastWithdrawalAmount;
 
-        @Test
-        @DisplayName("IT01: Valid deposit input delegates to AccountService and returns success message")
-        void it01_validDepositInputDelegatesToServiceAndReturnsSuccessMessage() {
-            when(mockAccountService.processDeposit("ACC-1001", 250.0)).thenReturn(true);
+        int findAccountCallCount = 0;
+        final List<String> requestedAccountNumbers = new ArrayList<>();
 
-            String response = controller.handleDepositInput("ACC-1001", "250.00");
-
-            assertEquals("Deposit successful", response);
-            verify(mockAccountService, times(1)).processDeposit("ACC-1001", 250.0);
+        void stubAccount(String accountNumber, Account account) {
+            stubbedAccounts.put(accountNumber, account);
         }
 
-        @Test
-        @DisplayName("IT02: Non-numeric deposit input is rejected before calling AccountService")
-        void it02_nonNumericDepositInputRejectedBeforeCallingService() {
-            String response = controller.handleDepositInput("ACC-1001", "abc");
-
-            assertEquals("Error: Invalid numeric amount", response);
-            verifyNoInteractions(mockAccountService);
+        @Override
+        public boolean processDeposit(String accountNumber, double amount) {
+            depositCallCount++;
+            lastDepositAccount = accountNumber;
+            lastDepositAmount = amount;
+            return depositResult;
         }
 
-        @Test
-        @DisplayName("IT03: Blank withdrawal input is rejected before calling AccountService")
-        void it03_blankWithdrawalInputRejectedBeforeCallingService() {
-            String response = controller.handleWithdrawalInput("ACC-1001", "   ");
-
-            assertEquals("Error: Amount is required", response);
-            verifyNoInteractions(mockAccountService);
+        @Override
+        public boolean processWithdrawal(String accountNumber, double amount) {
+            withdrawalCallCount++;
+            lastWithdrawalAccount = accountNumber;
+            lastWithdrawalAmount = amount;
+            return withdrawalResult;
         }
 
-        @Test
-        @DisplayName("IT04: Negative withdrawal input is blocked at controller before reaching AccountService")
-        void it04_negativeWithdrawalInputRejectedBeforeCallingService() {
-            String response = controller.handleWithdrawalInput("ACC-1001", "-50");
+        @Override
+        public Account findAccount(String accountNumber) {
+            findAccountCallCount++;
+            requestedAccountNumbers.add(accountNumber);
+            return stubbedAccounts.get(accountNumber);
+        }
+    }
 
-            assertEquals("Error: Amount must be greater than zero", response);
-            verifyNoInteractions(mockAccountService);
+    static class MockAccount extends Account {
+        boolean transferResult = true;
+
+        int transferCallCount = 0;
+        Account lastTransferTarget;
+        double lastTransferAmount;
+        double lastTransferLimit;
+
+        MockAccount(String accountNumber, double initialBalance, String initialStatus) {
+            super(accountNumber, initialBalance, initialStatus);
         }
 
-        @Test
-        @DisplayName("IT05: Mocked AccountService withdrawal failure returns GUI failure message")
-        void it05_mockedServiceWithdrawalFailureReturnsErrorMessage() {
-            when(mockAccountService.processWithdrawal("ACC-1001", 100.0)).thenReturn(false);
-
-            String response = controller.handleWithdrawal("ACC-1001", 100.0);
-
-            assertEquals(
-                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
-                    response
-            );
-            verify(mockAccountService, times(1)).processWithdrawal("ACC-1001", 100.0);
-        }
-
-        @Test
-        @DisplayName("IT06: AccountService saves to repository on valid deposit and never saves on failure")
-        void it06_repositorySaveCalledOnSuccessAndNeverOnFailure() {
-            AccountService serviceWithMockRepo = new AccountService(mockRepository);
-            Account verifiedAccount = new Account("ACC-1001", 1000.0, "Verified");
-            Account closedAccount = new Account("ACC-9999", 500.0, "Closed");
-
-            when(mockRepository.findByAccountNumber("ACC-1001")).thenReturn(verifiedAccount);
-            when(mockRepository.findByAccountNumber("ACC-9999")).thenReturn(closedAccount);
-
-            // Valid deposit should update balance AND persist to repository
-            boolean validResult = serviceWithMockRepo.processDeposit("ACC-1001", 200.0);
-            assertTrue(validResult);
-            assertEquals(1200.0, verifiedAccount.getBalance(), 0.001);
-            verify(mockRepository, times(1)).save("ACC-1001", verifiedAccount);
-
-            // Failed deposit on Closed account should NOT write to repository
-            boolean failedResult = serviceWithMockRepo.processDeposit("ACC-9999", 200.0);
-            assertFalse(failedResult);
-            assertEquals(500.0, closedAccount.getBalance(), 0.001);
-            verify(mockRepository, never()).save("ACC-9999", closedAccount);
+        @Override
+        public boolean transfer(Account targetAccount, double amount, double transferLimit) {
+            transferCallCount++;
+            lastTransferTarget = targetAccount;
+            lastTransferAmount = amount;
+            lastTransferLimit = transferLimit;
+            return transferResult;
         }
     }
 
     // =========================================================================
-    // GROUP B: Real End-to-End Integration Tests (IT07 - IT15)
-    // Uses real ClientController -> real AccountService -> real Account objects.
+    // STEP 1: Storage & Lookup Foundation (AccountService + Account: INT-01 to INT-02)
     // =========================================================================
     @Nested
-    @DisplayName("Group B: End-to-End Integration Tests (Real Objects)")
-    class EndToEndIntegrationTests {
+    @DisplayName("Step 1: Storage & Lookup Foundation (INT-01 to INT-02)")
+    class StorageAndLookupFoundationTests {
+
+        private AccountService accountService;
+
+        @BeforeEach
+        void setUp() {
+            accountService = new AccountService();
+            accountService.addAccount(new Account("ACC-1001", 1000.0, "Verified"));
+            accountService.addAccount(new Account("ACC-1002", 500.0, "Verified"));
+        }
+
+        @Test
+        @DisplayName("INT-01: Register and look up existing account vs. unregistered account")
+        void int01_registerAndLookupExistingVsMissingAccount() {
+            Account found = accountService.findAccount("ACC-1001");
+            assertNotNull(found);
+            assertEquals("ACC-1001", found.getAccountNumber());
+            assertEquals(1000.0, found.getBalance(), 0.001);
+            assertEquals("Verified", found.getStatus());
+
+            assertNull(accountService.findAccount("ACC-9999"));
+        }
+
+        @Test
+        @DisplayName("INT-02: Edge case — findAccount(null) is safe and duplicate IDs return first match")
+        void int02_nullLookupIsSafeAndDuplicateIdReturnsFirstMatch() {
+            // 1. Null lookup against valid account numbers returns null safely
+            assertNull(accountService.findAccount(null));
+
+            // 2. Duplicate ID keeps first registered match ahead in ArrayList
+            accountService.addAccount(new Account("ACC-1001", 2500.0, "Suspended"));
+            Account found = accountService.findAccount("ACC-1001");
+
+            assertNotNull(found);
+            assertEquals(1000.0, found.getBalance(), 0.001);
+            assertEquals("Verified", found.getStatus());
+        }
+    }
+
+    // =========================================================================
+    // STEP 2: Top-Down Controller Contract with Manual Mocks (INT-03 to INT-06)
+    // =========================================================================
+    @Nested
+    @DisplayName("Step 2: Top-Down Controller Contract with Manual Mocks (INT-03 to INT-06)")
+    class TopDownControllerContractTests {
+
+        private MockAccountService mockAccountService;
+        private ClientController controller;
+
+        @BeforeEach
+        void setUp() {
+            mockAccountService = new MockAccountService();
+            controller = new ClientController(mockAccountService);
+        }
+
+        @Test
+        @DisplayName("INT-03: Manual mock deposit maps both success and failure responses accurately")
+        void int03_mockedDepositSuccessAndFailureMapping() {
+            mockAccountService.depositResult = true;
+            assertEquals("Deposit successful", controller.handleDeposit("ACC-1001", 250.0));
+            assertEquals(1, mockAccountService.depositCallCount);
+            assertEquals("ACC-1001", mockAccountService.lastDepositAccount);
+            assertEquals(250.0, mockAccountService.lastDepositAmount, 0.001);
+
+            mockAccountService.depositResult = false;
+            assertEquals(
+                    "Deposit failed: Invalid amount or account closed",
+                    controller.handleDeposit("ACC-1001", -50.0)
+            );
+            assertEquals(2, mockAccountService.depositCallCount);
+            assertEquals("ACC-1001", mockAccountService.lastDepositAccount);
+            assertEquals(-50.0, mockAccountService.lastDepositAmount, 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-04: Manual mock withdrawal maps both success and failure responses accurately")
+        void int04_mockedWithdrawalSuccessAndFailureMapping() {
+            mockAccountService.withdrawalResult = true;
+            assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-1001", 100.0));
+            assertEquals(1, mockAccountService.withdrawalCallCount);
+            assertEquals("ACC-1001", mockAccountService.lastWithdrawalAccount);
+            assertEquals(100.0, mockAccountService.lastWithdrawalAmount, 0.001);
+
+            mockAccountService.withdrawalResult = false;
+            assertEquals(
+                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
+                    controller.handleWithdrawal("ACC-1001", 100.0)
+            );
+            assertEquals(2, mockAccountService.withdrawalCallCount);
+            assertEquals("ACC-1001", mockAccountService.lastWithdrawalAccount);
+            assertEquals(100.0, mockAccountService.lastWithdrawalAmount, 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-05: Manual mock transfer with missing target account returns 'Account not found'")
+        void int05_mockedTransferWithMissingTargetAccount() {
+            Account source = new Account("ACC-1001", 1000.0, "Verified");
+            mockAccountService.stubAccount("ACC-1001", source);
+
+            String response = controller.handleTransfer("ACC-1001", "ACC-9999", 100.0);
+
+            assertEquals("Transfer failed: Account not found", response);
+            assertEquals(1000.0, source.getBalance(), 0.001);
+            assertEquals(2, mockAccountService.findAccountCallCount);
+            assertEquals(List.of("ACC-1001", "ACC-9999"), mockAccountService.requestedAccountNumbers);
+        }
+
+        @Test
+        @DisplayName("INT-06: Manual mock transfer passes exact $1000.0 limit to Account.transfer and maps results")
+        void int06_mockedTransferPassesExactDailyLimit() {
+            MockAccount mockSource = new MockAccount("ACC-1001", 1500.0, "Verified");
+            Account target = new Account("ACC-1002", 500.0, "Verified");
+            mockAccountService.stubAccount("ACC-1001", mockSource);
+            mockAccountService.stubAccount("ACC-1002", target);
+
+            mockSource.transferResult = true;
+            assertEquals("Transfer successful", controller.handleTransfer("ACC-1001", "ACC-1002", 200.0));
+            assertEquals(1, mockSource.transferCallCount);
+            assertSame(target, mockSource.lastTransferTarget);
+            assertEquals(200.0, mockSource.lastTransferAmount, 0.001);
+            assertEquals(1000.0, mockSource.lastTransferLimit, 0.001);
+
+            mockSource.transferResult = false;
+            assertEquals(
+                    "Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    controller.handleTransfer("ACC-1001", "ACC-1002", 1500.0)
+            );
+            assertEquals(2, mockSource.transferCallCount);
+            assertSame(target, mockSource.lastTransferTarget);
+            assertEquals(1500.0, mockSource.lastTransferAmount, 0.001);
+            assertEquals(1000.0, mockSource.lastTransferLimit, 0.001);
+        }
+    }
+
+    // =========================================================================
+    // STEP 3: Real End-to-End Single-Account Transactions (INT-07 to INT-13)
+    // =========================================================================
+    @Nested
+    @DisplayName("Step 3: Real End-to-End Single-Account Transactions (INT-07 to INT-13)")
+    class EndToEndSingleAccountTests {
+
+        private AccountService accountService;
+        private ClientController controller;
+
+        @BeforeEach
+        void setUp() {
+            accountService = new AccountService();
+            controller = new ClientController(accountService);
+
+            accountService.addAccount(new Account("ACC-1001", 1000.0, "Verified"));
+            accountService.addAccount(new Account("ACC-1002", 500.0, "Verified"));
+            accountService.addAccount(new Account("ACC-2001", 1000.0, "Suspended"));
+            accountService.addAccount(new Account("ACC-5002", 1000.0, "Unverified"));
+        }
+
+        @Test
+        @DisplayName("INT-07: End-to-end valid deposit on Verified account updates balance")
+        void int07_endToEndValidDepositOnVerifiedAccount() {
+            String response = controller.handleDeposit("ACC-1001", 200.0);
+
+            assertEquals("Deposit successful", response);
+            assertEquals(1200.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-08: End-to-end zero and negative deposits fail without changing balance")
+        void int08_endToEndZeroAndNegativeDepositsFail() {
+            String expectedError = "Deposit failed: Invalid amount or account closed";
+            assertEquals(expectedError, controller.handleDeposit("ACC-1001", 0.0));
+            assertEquals(expectedError, controller.handleDeposit("ACC-1001", -50.0));
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-09: End-to-end deposit and withdrawal on non-existent account fail safely")
+        void int09_endToEndTransactionsOnNonExistentAccountFailSafely() {
+            assertEquals("Deposit failed: Invalid amount or account closed", controller.handleDeposit("ACC-9999", 100.0));
+            assertEquals(
+                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
+                    controller.handleWithdrawal("ACC-9999", 100.0)
+            );
+        }
+
+        @Test
+        @DisplayName("INT-10: End-to-end valid withdrawal and exact-balance withdrawal empty balance to 0.0")
+        void int10_endToEndValidAndExactBalanceWithdrawals() {
+            assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-1001", 50.0));
+            assertEquals(950.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+
+            assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-1001", 950.0));
+            assertEquals(0.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-11: End-to-end overdraft (1000.01), zero, and negative withdrawals fail")
+        void int11_endToEndOverdraftZeroAndNegativeWithdrawalsFail() {
+            String expectedError =
+                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount";
+
+            assertEquals(expectedError, controller.handleWithdrawal("ACC-1001", 1000.01));
+            assertEquals(expectedError, controller.handleWithdrawal("ACC-1001", 0.0));
+            assertEquals(expectedError, controller.handleWithdrawal("ACC-1001", -50.0));
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-12: End-to-end Suspended account blocks both withdrawal and transfer")
+        void int12_endToEndSuspendedAccountBlocksWithdrawalAndTransfer() {
+            assertEquals(
+                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
+                    controller.handleWithdrawal("ACC-2001", 50.0)
+            );
+            assertEquals(
+                    "Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    controller.handleTransfer("ACC-2001", "ACC-1002", 50.0)
+            );
+
+            assertEquals(1000.0, accountService.findAccount("ACC-2001").getBalance(), 0.001);
+            assertEquals(500.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-13: Unverified account rejects deposit, withdrawal, and transfers until verified")
+        void int13_unverifiedAccountBlocksTransactionsUntilVerified() {
+            // While Unverified, deposit, withdrawal, outgoing transfer, and incoming transfer must all fail
+            assertEquals("Deposit failed: Invalid amount or account closed",
+                    controller.handleDeposit("ACC-5002", 100.0));
+            assertEquals("Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
+                    controller.handleWithdrawal("ACC-5002", 100.0));
+            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    controller.handleTransfer("ACC-5002", "ACC-1002", 100.0));
+            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    controller.handleTransfer("ACC-1001", "ACC-5002", 100.0));
+            assertEquals(1000.0, accountService.findAccount("ACC-5002").getBalance(), 0.001);
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+            assertEquals(500.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
+
+            // Once verified by admin, deposits and withdrawals succeed
+            accountService.findAccount("ACC-5002").updateStatus("Verify");
+            assertEquals("Verified", accountService.findAccount("ACC-5002").getStatus());
+            assertEquals("Deposit successful", controller.handleDeposit("ACC-5002", 200.0));
+            assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-5002", 100.0));
+            assertEquals(1100.0, accountService.findAccount("ACC-5002").getBalance(), 0.001);
+        }
+    }
+
+    // =========================================================================
+    // STEP 4: Real End-to-End Multi-Account Transfers, Closed State & Lifecycle
+    // (INT-14 to INT-18, INT-21 to INT-23)
+    // =========================================================================
+    @Nested
+    @DisplayName("Step 4: Real End-to-End Multi-Account Transfers, Closed State & Lifecycle (INT-14 to INT-18, INT-21 to INT-23)")
+    class EndToEndTransfersAndLifecycleTests {
 
         private AccountService accountService;
         private ClientController controller;
@@ -137,130 +364,131 @@ class BankingIntegrationTest {
         }
 
         @Test
-        @DisplayName("IT07: End-to-end valid deposit updates balance and returns 'Deposit successful'")
-        void it07_endToEndValidDepositUpdatesBalanceAndReturnsSuccess() {
-            String response = controller.handleDepositInput("ACC-1001", "200.00");
-
-            assertEquals("Deposit successful", response);
-            assertEquals(1200.0, controller.getAccountBalance("ACC-1001"), 0.001);
-        }
-
-        @Test
-        @DisplayName("IT08: End-to-end valid withdrawal updates balance and returns 'Withdrawal successful'")
-        void it08_endToEndValidWithdrawalUpdatesBalanceAndReturnsSuccess() {
-            String response = controller.handleWithdrawalInput("ACC-1001", "50");
-
-            assertEquals("Withdrawal successful", response);
-            assertEquals(950.0, controller.getAccountBalance("ACC-1001"), 0.001);
-        }
-
-        @Test
-        @DisplayName("IT09: End-to-end overdraft withdrawal is blocked and leaves balance unchanged")
-        void it09_endToEndOverdraftWithdrawalBlockedAndBalanceUnchanged() {
-            String response = controller.handleWithdrawal("ACC-1001", 1500.0);
-
-            assertEquals(
-                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
-                    response
-            );
-            assertEquals(1000.0, controller.getAccountBalance("ACC-1001"), 0.001);
-        }
-
-        @Test
-        @DisplayName("IT10: End-to-end withdrawal from Suspended account is blocked")
-        void it10_endToEndSuspendedAccountBlocksWithdrawal() {
-            String response = controller.handleWithdrawal("ACC-2001", 50.0);
-
-            assertEquals(
-                    "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
-                    response
-            );
-            assertEquals(1000.0, controller.getAccountBalance("ACC-2001"), 0.001);
-        }
-
-        @Test
-        @DisplayName("IT11: End-to-end deposit and withdrawal on Closed account are both blocked")
-        void it11_endToEndClosedAccountBlocksDepositAndWithdrawal() {
+        @DisplayName("INT-14: End-to-end Closed account blocks deposit, withdrawal, and incoming transfer")
+        void int14_endToEndClosedAccountBlocksDepositWithdrawalAndIncomingTransfer() {
             String depositResponse = controller.handleDeposit("ACC-3001", 100.0);
             String withdrawResponse = controller.handleWithdrawal("ACC-3001", 50.0);
+            String incomingTransferResponse = controller.handleTransfer("ACC-1001", "ACC-3001", 300.0);
 
             assertEquals("Deposit failed: Invalid amount or account closed", depositResponse);
             assertEquals(
                     "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
                     withdrawResponse
             );
-            assertEquals(1000.0, controller.getAccountBalance("ACC-3001"), 0.001);
+            assertEquals(
+                    "Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    incomingTransferResponse
+            );
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+            assertEquals(1000.0, accountService.findAccount("ACC-3001").getBalance(), 0.001);
         }
 
         @Test
-        @DisplayName("IT12: End-to-end valid transfer updates both source and recipient balances")
-        void it12_endToEndValidTransferUpdatesBothAccounts() {
-            String response = controller.handleTransferInput("ACC-1001", "ACC-1002", "300");
+        @DisplayName("INT-15: End-to-end valid transfer between two Verified accounts updates both balances")
+        void int15_endToEndValidTransferBetweenVerifiedAccounts() {
+            String response = controller.handleTransfer("ACC-1001", "ACC-1002", 300.0);
 
             assertEquals("Transfer successful", response);
-            assertEquals(700.0, controller.getAccountBalance("ACC-1001"), 0.001);
-            assertEquals(800.0, controller.getAccountBalance("ACC-1002"), 0.001);
+            assertEquals(700.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+            assertEquals(800.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
         }
 
         @Test
-        @DisplayName("IT13: End-to-end transfer to Closed account fails without deducting source funds")
-        void it13_endToEndTransferToClosedAccountBlockedWithNoMoneyLost() {
-            String response = controller.handleTransfer("ACC-1001", "ACC-3001", 300.0);
+        @DisplayName("INT-16: End-to-end transfer enforces strict $1000.00 daily transfer limit boundary")
+        void int16_endToEndTransferLimitBoundaryAt1000() {
+            String expectedFailure = "Transfer failed: Check status, balance, or transfer limit ($1000.0)";
 
-            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)", response);
-            assertEquals(1000.0, controller.getAccountBalance("ACC-1001"), 0.001);
-            assertEquals(1000.0, controller.getAccountBalance("ACC-3001"), 0.001);
-        }
-
-        @Test
-        @DisplayName("IT14: End-to-end transfer enforces strict $1000.00 daily transfer limit boundary")
-        void it14_endToEndTransferLimitBoundaryEnforcedAt1000() {
             // $1000.01 exceeds the $1000.0 limit even though ACC-4001 has $1500.0 balance
             String overLimitResponse = controller.handleTransfer("ACC-4001", "ACC-1002", 1000.01);
-            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)", overLimitResponse);
-            assertEquals(1500.0, controller.getAccountBalance("ACC-4001"), 0.001);
-            assertEquals(500.0, controller.getAccountBalance("ACC-1002"), 0.001);
+            assertEquals(expectedFailure, overLimitResponse);
+            assertEquals(1500.0, accountService.findAccount("ACC-4001").getBalance(), 0.001);
+            assertEquals(500.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
 
             // Exactly $1000.00 is at the allowed boundary and must succeed
             String exactLimitResponse = controller.handleTransfer("ACC-4001", "ACC-1002", 1000.00);
             assertEquals("Transfer successful", exactLimitResponse);
-            assertEquals(500.0, controller.getAccountBalance("ACC-4001"), 0.001);
-            assertEquals(1500.0, controller.getAccountBalance("ACC-1002"), 0.001);
+            assertEquals(500.0, accountService.findAccount("ACC-4001").getBalance(), 0.001);
+            assertEquals(1500.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
         }
 
         @Test
-        @DisplayName("IT15: Full account lifecycle integration (Unverified -> Verified -> Suspended -> Appeal -> Closed)")
-        void it15_endToEndFullAccountLifecycleIntegration() {
+        @DisplayName("INT-17: Self-transfer is rejected and leaves balance unchanged")
+        void int17_selfTransferIsRejectedAndLeavesBalanceUnchanged() {
+            String response = controller.handleTransfer("ACC-1001", "ACC-1001", 100.0);
+
+            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)", response);
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-18: Full account lifecycle integration (Unverified -> Verified -> Suspended -> Appeal -> Closed)")
+        void int18_endToEndFullAccountLifecycleIntegration() {
             Account lifecycleAccount = new Account("ACC-5001", 1000.0, "Unverified");
             accountService.addAccount(lifecycleAccount);
 
-            // 1. Admin verifies account -> Verified
+            // 1. Verify -> Verified (withdraw succeeds)
             lifecycleAccount.updateStatus("Verify");
-            assertEquals("Verified", controller.getAccountStatus("ACC-5001"));
+            assertEquals("Verified", accountService.findAccount("ACC-5001").getStatus());
             assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-5001", 100.0));
-            assertEquals(900.0, controller.getAccountBalance("ACC-5001"), 0.001);
+            assertEquals(900.0, accountService.findAccount("ACC-5001").getBalance(), 0.001);
 
-            // 2. Violation -> Suspended (withdrawals blocked)
+            // 2. Violation -> Suspended (withdraw blocked)
             lifecycleAccount.updateStatus("Violation");
-            assertEquals("Suspended", controller.getAccountStatus("ACC-5001"));
+            assertEquals("Suspended", accountService.findAccount("ACC-5001").getStatus());
             assertNotEquals("Withdrawal successful", controller.handleWithdrawal("ACC-5001", 100.0));
-            assertEquals(900.0, controller.getAccountBalance("ACC-5001"), 0.001);
+            assertEquals(900.0, accountService.findAccount("ACC-5001").getBalance(), 0.001);
 
-            // 3. Appeal -> Verified again (withdrawals unlocked)
+            // 3. Appeal -> Verified again (withdraw unlocked)
             lifecycleAccount.updateStatus("Appeal");
-            assertEquals("Verified", controller.getAccountStatus("ACC-5001"));
+            assertEquals("Verified", accountService.findAccount("ACC-5001").getStatus());
             assertEquals("Withdrawal successful", controller.handleWithdrawal("ACC-5001", 100.0));
-            assertEquals(800.0, controller.getAccountBalance("ACC-5001"), 0.001);
+            assertEquals(800.0, accountService.findAccount("ACC-5001").getBalance(), 0.001);
 
-            // 4. AdminAction -> Closed (all transactions blocked; illegal Appeal ignored)
+            // 4. AdminAction -> Closed (deposit & withdraw blocked; illegal Appeal ignored)
             lifecycleAccount.updateStatus("AdminAction");
-            assertEquals("Closed", controller.getAccountStatus("ACC-5001"));
+            assertEquals("Closed", accountService.findAccount("ACC-5001").getStatus());
             assertEquals("Deposit failed: Invalid amount or account closed",
                     controller.handleDeposit("ACC-5001", 100.0));
             assertNotEquals("Withdrawal successful", controller.handleWithdrawal("ACC-5001", 100.0));
+
             lifecycleAccount.updateStatus("Appeal");
-            assertEquals("Closed", controller.getAccountStatus("ACC-5001"));
-            assertEquals(800.0, controller.getAccountBalance("ACC-5001"), 0.001);
+            assertEquals("Closed", accountService.findAccount("ACC-5001").getStatus());
+            assertEquals(800.0, accountService.findAccount("ACC-5001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-21: End-to-end deposit to Suspended account fails and leaves balance unchanged")
+        void int21_endToEndDepositToSuspendedAccountFails() {
+            String response = controller.handleDeposit("ACC-2001", 100.0);
+
+            assertEquals("Deposit failed: Invalid amount or account closed", response);
+            assertEquals(1000.0, accountService.findAccount("ACC-2001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-22: End-to-end transfer to Suspended target fails with both balances unchanged")
+        void int22_endToEndTransferToSuspendedTargetFailsWithNoMoneyLost() {
+            String response = controller.handleTransfer("ACC-1001", "ACC-2001", 200.0);
+
+            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)", response);
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+            assertEquals(1000.0, accountService.findAccount("ACC-2001").getBalance(), 0.001);
+        }
+
+        @Test
+        @DisplayName("INT-23: Non-finite amounts (NaN, Infinity) must be rejected without corrupting balances")
+        void int23_nonFiniteAmountsMustBeRejectedWithoutCorruptingBalances() {
+            assertEquals("Deposit failed: Invalid amount or account closed",
+                    controller.handleDeposit("ACC-1001", Double.NaN));
+            assertEquals("Deposit failed: Invalid amount or account closed",
+                    controller.handleDeposit("ACC-1001", Double.POSITIVE_INFINITY));
+            assertEquals("Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount",
+                    controller.handleWithdrawal("ACC-1001", Double.NaN));
+            assertEquals("Transfer failed: Check status, balance, or transfer limit ($1000.0)",
+                    controller.handleTransfer("ACC-1001", "ACC-1002", Double.NaN));
+
+            assertEquals(1000.0, accountService.findAccount("ACC-1001").getBalance(), 0.001);
+            assertEquals(500.0, accountService.findAccount("ACC-1002").getBalance(), 0.001);
         }
     }
 }

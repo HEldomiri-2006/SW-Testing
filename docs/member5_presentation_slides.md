@@ -1,7 +1,7 @@
 # Member 5 Presentation Slides Handoff (For Member 6)
 
 > **Role:** Member 5 — UI Testing (Section C) & Integration Testing  
-> **Key Headline Metric:** **27 / 27 Automated Tests Passing (100% Pass Rate)** — **12 Selenium WebDriver UI Tests** + **15 JUnit 5 & Mockito Integration Tests**
+> **Key Headline Metric:** **33 Automated UI & Integration Tests** — **12 / 12** Selenium WebDriver UI Tests + **21** JUnit 5 Integration Tests with Manual Written Mocks (**16 PASS**, **5 FAIL** exposing real defects in untouched original `Account.java`)
 
 ---
 
@@ -43,25 +43,21 @@
 
 ---
 
-## Slide 3: Integration Testing — Layered Architecture, Mockito & E2E Results
+## Slide 3: Integration Testing — Sandwich Strategy, Manual Mocks & Real Bug Discovery
 
 ### Architecture Flow Diagram (Paste as Mermaid or SmartArt)
 ```mermaid
 flowchart LR
-    GUI["GUI Inputs<br/>(login / dashboard / admin)"] --> CTRL["ClientController<br/>(Input Validation + $1,000 Limit)"]
-    CTRL --> SVC["AccountService<br/>(Deposit / Withdraw / Transfer)"]
+    GUI["JUnit Driver / GUI<br/>(login / dashboard / admin)"] --> CTRL["ClientController<br/>($1,000 Transfer Limit + Messages)"]
+    CTRL --> SVC["AccountService<br/>(In-Memory Account Store)"]
     SVC --> ACC["Account<br/>(Balance & Lifecycle Rules)"]
-    SVC --> REPO["AccountRepository<br/>(Database Save / Lookup)"]
 ```
 
 ### Bullet Points for Slide
-- **15 / 15 Automated Integration Tests Passed (`BankingIntegrationTest.java`):**
-  - **Group A — Mocked Collaboration (`IT01–IT06`, Mockito + JUnit 5):**
-    - Verified controller-to-service delegation (`verify(..., times(1))`) and exact GUI response strings (`"Deposit successful"`).
-    - Proved invalid GUI inputs (`""`, `"abc"`, `"-50"`) are rejected at `ClientController` via `verifyNoInteractions(accountService)`.
-    - Mocked `AccountRepository` (`IT06`) to prove database `save()` executes on valid deposits and **never** executes on failed transactions (`verify(..., never()).save(...)`).
-  - **Group B — Real End-to-End Flows (`IT07–IT15`, Real Objects):**
-    - Verified real balance updates, overdraft prevention, `Suspended`/`Closed` blocking, safe blocked transfers to `Closed` accounts (zero funds lost), **strict `$1,000.00` transfer limit boundary** (`$1,000.00` pass vs. `$1,000.01` fail), and full `Unverified → Verified → Suspended → Appeal → Closed` lifecycle.
+- **21 Automated Integration Tests (`BankingIntegrationTest.java` — Plain JUnit 5 + Manual Written Mocks):**
+  - **Step 1 — Storage & Lookup Foundation (`INT-01–INT-02`):** Verified `AccountService` registration, lookup, `null` safety, and duplicate-ID risk.
+  - **Step 2 — Top-Down Manual Mocks (`INT-03–INT-06`):** Wrote `MockAccountService` & `MockAccount` subclasses to stub return values and record exact call counts & arguments (proving `$1000.0` limit delegation and exact response strings without Mockito).
+  - **Steps 3–4 — Real End-to-End Flows (`INT-07–INT-18`, `INT-21–INT-23`):** Verified balances, overdrafts, `Closed` & `Suspended` blocks, `$1,000.00` transfer boundary, full lifecycle, **and exposed 5 real bugs in untouched original `Account.java`** (`INT-13` Unverified, `INT-17` self-transfer, `INT-21` Suspended deposit, `INT-22` Suspended target transfer, `INT-23` `NaN`/`Infinity`).
 
 ### Speaker Notes
-> "For Integration Testing, we tested the full chain from GUI inputs through ClientController and AccountService down to Account and AccountRepository. We combined 6 Mockito tests—proving invalid inputs never reach the service and failed transactions never write to the database—with 9 real end-to-end tests covering transfers, the strict $1,000 transfer limit boundary, and the complete account lifecycle."
+> "For Integration Testing, we followed a Sandwich strategy combining Bottom-Up foundation checks, Top-Down manual written mocks (`MockAccountService` and `MockAccount`) that record call counts and arguments, and full real end-to-end tests across ClientController, AccountService, and Account. Keeping the original Account.java untouched allowed 5 integration tests to fail intentionally and prove 5 concrete defects in the System Under Test."

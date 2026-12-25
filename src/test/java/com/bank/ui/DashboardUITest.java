@@ -240,11 +240,12 @@ class DashboardUITest {
     }
 
     @Test
-    @DisplayName("UI07: Suspended state disables Withdraw and Transfer while keeping View Statement enabled")
+    @DisplayName("UI07: Suspended state disables Deposit, Withdraw, and Transfer while keeping View Statement enabled")
     void ui07_suspendedStateDisablesWithdrawAndTransfer() {
         driver.get(guiUrl("dashboard.html?account=ACC-2001&balance=1000&status=Suspended"));
 
         assertEquals("Suspended", driver.findElement(By.id("account-status")).getText());
+        assertFalse(driver.findElement(By.id("deposit-btn")).isEnabled());
         assertFalse(driver.findElement(By.id("withdraw-btn")).isEnabled());
         assertFalse(driver.findElement(By.id("transfer-btn")).isEnabled());
         assertTrue(driver.findElement(By.id("statement-btn")).isEnabled());
@@ -387,8 +388,9 @@ class DashboardUITest {
         driver.findElement(By.id("open-dashboard-ACC-1001")).click();
         wait.until(ExpectedConditions.urlContains("dashboard.html"));
 
-        // Dashboard reflects Suspended state and locks Withdraw & Transfer automatically
+        // Dashboard reflects Suspended state and locks Deposit, Withdraw & Transfer automatically
         assertEquals("Suspended", driver.findElement(By.id("account-status")).getText());
+        assertFalse(driver.findElement(By.id("deposit-btn")).isEnabled());
         assertFalse(driver.findElement(By.id("withdraw-btn")).isEnabled());
         assertFalse(driver.findElement(By.id("transfer-btn")).isEnabled());
         assertTrue(driver.findElement(By.id("statement-btn")).isEnabled());

@@ -335,7 +335,7 @@
                     transferBtn.disabled = false;
                 } else if (currentStatus === "Suspended") {
                     statusEl.classList.add("status-suspended");
-                    depositBtn.disabled = false;
+                    depositBtn.disabled = true;
                     withdrawBtn.disabled = true;
                     transferBtn.disabled = true;
                 } else if (currentStatus === "Closed") {
@@ -381,7 +381,7 @@
                     return null;
                 }
                 const parsed = parseFloat(raw);
-                if (isNaN(parsed) || parsed <= 0) {
+                if (!Number.isFinite(parsed) || parsed <= 0) {
                     setNotification("Error: Amount must be greater than zero", "error");
                     return null;
                 }
@@ -389,8 +389,8 @@
             }
 
             depositBtn.addEventListener("click", function () {
-                if (currentStatus === "Closed" || currentStatus === "Unverified") {
-                    setNotification("Deposit failed: Invalid amount or account closed", "error");
+                if (currentStatus === "Closed" || currentStatus === "Suspended" || currentStatus === "Unverified") {
+                    setNotification("Deposit failed: Invalid amount or account closed/suspended", "error");
                     return;
                 }
                 const amount = parseValidAmount();

@@ -4,15 +4,22 @@ public class Account {
 
     private String accountNumber;
     private double balance;
+    private final int creditScore;
     private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
     public Account(String accountNumber, double initialBalance, String initialStatus) {
+        // Preserve existing behavior for accounts created without an explicit score.
+        this(accountNumber, initialBalance, initialStatus, 600);
+    }
+
+    public Account(String accountNumber, double initialBalance, String initialStatus, int creditScore) {
+        this.creditScore = creditScore;
         this.accountNumber = accountNumber;
         this.balance = initialBalance;
         this.status = initialStatus;
     }
 
-    // Backward-compatible constructor matching the original specification snippet
+    // Keep the original constructor for tests that do not use account lookup.
     public Account(double initialBalance, String initialStatus) {
         this("ACC-0000", initialBalance, initialStatus);
     }
@@ -43,7 +50,7 @@ public class Account {
         if (amount <= 0 || amount > transferLimit || amount > balance) {
             return false;
         }
-        if (targetAccount == null || targetAccount == this || targetAccount.getStatus().equals("Closed")) {
+        if (targetAccount == null || targetAccount.getStatus().equals("Closed")) {
             return false;
         }
 
@@ -53,39 +60,27 @@ public class Account {
     }
 
     public void updateStatus(String trigger) {
-        if (trigger == null) {
-            return;
-        }
         switch (trigger) {
             case "Verify":
-            case "AdminVerify":
-                if (this.status.equals("Unverified")) {
-                    this.status = "Verified";
-                }
+                if (this.status.equals("Unverified")) this.status = "Verified";
                 break;
             case "Violation":
-                if (this.status.equals("Verified")) {
-                    this.status = "Suspended";
-                }
+                if (this.status.equals("Verified")) this.status = "Suspended";
                 break;
             case "AdminAction":
-            case "AdminClose":
                 this.status = "Closed";
                 break;
-            case "AdminReject":
-                if (this.status.equals("Unverified")) {
-                    this.status = "Closed";
-                }
-                break;
             case "Appeal":
-                if (this.status.equals("Suspended")) {
-                    this.status = "Verified";
-                }
+                if (this.status.equals("Suspended")) this.status = "Verified";
                 break;
             default:
                 // No change for invalid triggers
                 break;
         }
+    }
+
+    public int getCreditScore() {
+        return creditScore;
     }
 
     public double getBalance() {

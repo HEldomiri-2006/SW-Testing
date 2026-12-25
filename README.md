@@ -1,0 +1,72 @@
+# Banking Testing Project
+
+A Java 17 Maven project for a Software Testing course covering black-box testing, white-box testing, state-based testing, integration testing, UI testing with Selenium, mutation testing, and TDD.
+
+## Project Structure
+
+```text
+banking-testing-project/
+├── pom.xml
+├── README.md
+├── src/
+│   ├── main/
+│   │   ├── java/com/bank/
+│   │   │   ├── Account.java
+│   │   │   ├── AccountService.java
+│   │   │   ├── ClientController.java
+│   │   │   ├── TransactionProcessor.java
+│   │   │   └── CreditScoreService.java
+│   │   └── resources/gui/
+│   │       ├── login.html
+│   │       └── dashboard.html
+│   └── test/java/com/bank/
+│       ├── blackbox/AccountBlackBoxTest.java
+│       ├── whitebox/AccountWhiteBoxTest.java
+│       ├── whitebox/TransactionProcessorTest.java
+│       ├── state/AccountStateTest.java
+│       ├── integration/BankingIntegrationTest.java
+│       ├── ui/DashboardUITest.java
+│       ├── mutation/AccountMutationTestSuite.java
+│       └── tdd/CreditScoreServiceTest.java
+├── mutants/
+│   ├── M1_DepositBoundary/
+│   ├── M2_DepositStatus/
+│   ├── M3_DepositCalc/
+│   ├── M4_WithdrawBoundary/
+│   ├── M5_WithdrawStatus/
+│   └── M6_WithdrawCalc/
+└── docs/
+    ├── 2_Control_Flow_Graphs/
+    └── 4_UI_Bug_List.md
+```
+
+> **Note:** The `mutants/` directory lives outside `src/` intentionally so Maven does not attempt to compile duplicate `Account` classes during normal builds.
+
+## Prerequisites
+
+- Java 17 (JDK 17+)
+- Apache Maven 3.8+
+
+## Running Tests
+
+Compile main and test sources:
+
+```bash
+mvn test-compile
+```
+
+Run the full test suite and generate the JaCoCo coverage report:
+
+```bash
+mvn test
+```
+
+## Viewing the JaCoCo Code Coverage Report
+
+After running `mvn test`, JaCoCo generates an HTML coverage report at:
+
+```text
+target/site/jacoco/index.html
+```
+
+Open `target/site/jacoco/index.html` in any web browser to inspect line, branch, and method coverage across `com.bank`.
