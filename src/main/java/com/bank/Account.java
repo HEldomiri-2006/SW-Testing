@@ -4,9 +4,16 @@ public class Account {
 
     private String accountNumber;
     private double balance;
+    private final int creditScore;
     private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
     public Account(String accountNumber, double initialBalance, String initialStatus) {
+        // Preserve existing behavior for accounts created without an explicit score.
+        this(accountNumber, initialBalance, initialStatus, 600);
+    }
+
+    public Account(String accountNumber, double initialBalance, String initialStatus, int creditScore) {
+        this.creditScore = creditScore;
         this.accountNumber = accountNumber;
         this.balance = initialBalance;
         this.status = initialStatus;
@@ -70,6 +77,10 @@ public class Account {
                 // No change for invalid triggers
                 break;
         }
+    }
+
+    public int getCreditScore() {
+        return creditScore;
     }
 
     public double getBalance() {
