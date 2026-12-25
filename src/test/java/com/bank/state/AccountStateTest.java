@@ -22,37 +22,41 @@ class AccountStateTest {
         assertEquals(expectedState, account.getStatus(), startState + " + " + trigger);
     }
 
-    // ST01–ST18 check the state after each event. Valid events assume prior approval.
+    // ST01–ST17 check events after any required approval. ST18–ST19 call the setter directly.
     @Test
     void testTransitionsFromUnverified() {
-        checkTransition("Unverified", "Verify", "Verified");          // ST01
-        checkTransition("Unverified", "AdminAction", "Closed");       // ST02
-        checkTransition("Unverified", "Violation", "Unverified");     // ST03
-        checkTransition("Unverified", "Appeal", "Unverified");        // ST04
+        assertAll(
+                () -> checkTransition("Unverified", "Verify", "Verified"),      // ST01
+                () -> checkTransition("Unverified", "AdminAction", "Closed"),   // ST02
+                () -> checkTransition("Unverified", "Violation", "Unverified"), // ST03
+                () -> checkTransition("Unverified", "Appeal", "Unverified"));   // ST04
     }
 
     @Test
     void testTransitionsFromVerified() {
-        checkTransition("Verified", "Verify", "Verified");            // ST05
-        checkTransition("Verified", "Violation", "Suspended");        // ST06
-        checkTransition("Verified", "AdminAction", "Closed");         // ST07
-        checkTransition("Verified", "Appeal", "Verified");            // ST08
+        assertAll(
+                () -> checkTransition("Verified", "Verify", "Verified"),        // ST05
+                () -> checkTransition("Verified", "Violation", "Suspended"),    // ST06
+                () -> checkTransition("Verified", "AdminAction", "Closed"),     // ST07
+                () -> checkTransition("Verified", "Appeal", "Verified"));       // ST08
     }
 
     @Test
     void testTransitionsFromSuspended() {
-        checkTransition("Suspended", "Verify", "Suspended");          // ST09
-        checkTransition("Suspended", "Violation", "Suspended");       // ST10
-        checkTransition("Suspended", "AdminAction", "Closed");        // ST11
-        checkTransition("Suspended", "Appeal", "Verified");           // ST12
+        assertAll(
+                () -> checkTransition("Suspended", "Verify", "Suspended"),      // ST09
+                () -> checkTransition("Suspended", "Violation", "Suspended"),   // ST10
+                () -> checkTransition("Suspended", "AdminAction", "Closed"),    // ST11
+                () -> checkTransition("Suspended", "Appeal", "Verified"));      // ST12
     }
 
     @Test
     void testTransitionsFromClosed() {
-        checkTransition("Closed", "Verify", "Closed");                // ST13
-        checkTransition("Closed", "Violation", "Closed");             // ST14
-        checkTransition("Closed", "AdminAction", "Closed");           // ST15
-        checkTransition("Closed", "Appeal", "Closed");                // ST16
+        assertAll(
+                () -> checkTransition("Closed", "Verify", "Closed"),            // ST13
+                () -> checkTransition("Closed", "Violation", "Closed"),         // ST14
+                () -> checkTransition("Closed", "AdminAction", "Closed"),       // ST15
+                () -> checkTransition("Closed", "Appeal", "Closed"));           // ST16
     }
 
     @Test
@@ -65,6 +69,13 @@ class AccountStateTest {
         Account account = new Account("ACC-1001", BALANCE, "Closed");
         account.setStatus("Verified");
         assertEquals("Closed", account.getStatus());
+    }
+
+    @Test
+    void testUnverifiedAccountCannotBeSuspendedBySetStatus() {        // ST19
+        Account account = new Account("ACC-1001", BALANCE, "Unverified");
+        account.setStatus("Suspended");
+        assertEquals("Unverified", account.getStatus());
     }
 
     // CV01–CV03 follow a single account through each path.
