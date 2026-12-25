@@ -50,14 +50,26 @@ class AccountWhiteBoxTest {
         assertEquals(150.0, account.getBalance());
     }
 
-    // Covers Branch [deposit]: status == "Suspended" (not Closed), amount > 0 -> Path N1->N2(F)->N3(F)->N5->N6->N7
+    // Follows state-diagram view-only assumption (TX13): Suspended account deposit should be blocked
     @Test
-    @DisplayName("deposit: Positive amount on Suspended account returns true and increases balance")
-    void testDeposit_SuspendedPositiveAmount_ReturnsTrue() {
+    @DisplayName("deposit: Positive amount on Suspended account returns false and leaves balance unchanged (TX13)")
+    void testDeposit_SuspendedAccount_ReturnsFalse() {
         Account account = new Account(100.0, "Suspended");
         boolean result = account.deposit(25.0);
-        assertTrue(result);
-        assertEquals(125.0, account.getBalance());
+        assertAll("TX13 Suspended deposit",
+                () -> assertFalse(result),
+                () -> assertEquals(100.0, account.getBalance()));
+    }
+
+    // Follows state-diagram assumption (TX01): Unverified account cannot deposit
+    @Test
+    @DisplayName("deposit: Positive amount on Unverified account returns false and leaves balance unchanged (TX01)")
+    void testDeposit_UnverifiedAccount_ReturnsFalse() {
+        Account account = new Account(100.0, "Unverified");
+        boolean result = account.deposit(50.0);
+        assertAll("TX01 Unverified deposit",
+                () -> assertFalse(result),
+                () -> assertEquals(100.0, account.getBalance()));
     }
 
     // ==================== withdraw(double amount) ====================
@@ -130,6 +142,17 @@ class AccountWhiteBoxTest {
         boolean result = account.withdraw(100.0);
         assertTrue(result);
         assertEquals(0.0, account.getBalance());
+    }
+
+    // Follows state-diagram assumption (TX04): Unverified account cannot withdraw
+    @Test
+    @DisplayName("withdraw: Positive amount on Unverified account returns false and leaves balance unchanged (TX04)")
+    void testWithdraw_UnverifiedAccount_ReturnsFalse() {
+        Account account = new Account(100.0, "Unverified");
+        boolean result = account.withdraw(50.0);
+        assertAll("TX04 Unverified withdrawal",
+                () -> assertFalse(result),
+                () -> assertEquals(100.0, account.getBalance()));
     }
 
     // ==================== transfer(Account targetAccount, double amount, double transferLimit) ====================
@@ -242,6 +265,32 @@ class AccountWhiteBoxTest {
         assertEquals(100.0, target.getBalance());
     }
 
+    // Follows state-diagram assumption (TX14): Unverified account cannot send transfers
+    @Test
+    @DisplayName("transfer: Unverified source account returns false and leaves balances unchanged (TX14)")
+    void testTransfer_UnverifiedSourceAccount_ReturnsFalse() {
+        Account source = new Account("ACC-1001", 200.0, "Unverified");
+        Account target = new Account("ACC-1002", 50.0, "Verified");
+        boolean result = source.transfer(target, 50.0, 200.0);
+        assertAll("TX14 Unverified source transfer",
+                () -> assertFalse(result),
+                () -> assertEquals(200.0, source.getBalance()),
+                () -> assertEquals(50.0, target.getBalance()));
+    }
+
+    // Follows state-diagram assumption (TX15): Unverified account cannot receive transfers
+    @Test
+    @DisplayName("transfer: Unverified target account returns false and leaves balances unchanged (TX15)")
+    void testTransfer_UnverifiedTargetAccount_ReturnsFalse() {
+        Account source = new Account("ACC-1001", 200.0, "Verified");
+        Account target = new Account("ACC-1002", 50.0, "Unverified");
+        boolean result = source.transfer(target, 50.0, 200.0);
+        assertAll("TX15 Unverified target transfer",
+                () -> assertFalse(result),
+                () -> assertEquals(200.0, source.getBalance()),
+                () -> assertEquals(50.0, target.getBalance()));
+    }
+
     // ==================== updateStatus(String trigger) ====================
 
     // Covers Branch [updateStatus line 57-58]: case "Verify", status == "Unverified" (True)
@@ -330,5 +379,83 @@ class AccountWhiteBoxTest {
 
         defaultAcc.setStatus("Suspended");
         assertEquals("Suspended", defaultAcc.getStatus());
+    }
+
+    // ==================== setStatus Illegal Transitions (ST18–ST19) ====================
+
+    // Follows state-diagram assumption (ST18): Closed account cannot be reopened directly via setStatus
+    @Test
+    @DisplayName("setStatus: Closed account cannot be reopened to Verified (ST18)")
+    void testSetStatus_ClosedCannotReopen_RemainsClosed() {
+        Account account = new Account("ACC-3001", 100.0, "Closed");
+        account.setStatus("Verified");
+        assertEquals("Closed", account.getStatus());
+    }
+
+    // Follows state-diagram assumption (ST19): Unverified account cannot jump directly to Suspended via setStatus
+    @Test
+    @DisplayName("setStatus: Unverified account cannot be set directly to Suspended (ST19)")
+    void testSetStatus_UnverifiedCannotSuspend_RemainsUnverified() {
+        Account account = new Account("ACC-3002", 100.0, "Unverified");
+        account.setStatus("Suspended");
+        assertEquals("Unverified", account.getStatus());
+    }
+
+    // ==================== State-Diagram Guard Conditions (GC01–GC07) ====================
+
+    @Test
+    @DisplayName("constructor: Blank account number throws IllegalArgumentException (GC01)")
+    void testConstructor_BlankAccountNumber_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Account("", 100.0, "Unverified"),
+                "GC01: A blank account number should be rejected");
+    }
+
+    @Test
+    @DisplayName("updateStatus: Verify without KYC approval remains Unverified (GC02)")
+    void testUpdateStatus_VerifyWithoutKycApproval_RemainsUnverified() {
+        Account account = new Account("ACC-1001", 100.0, "Unverified");
+        account.updateStatus("Verify");
+        assertEquals("Unverified", account.getStatus(), "GC02: No KYC approval supplied");
+    }
+
+    @Test
+    @DisplayName("updateStatus: AdminAction on Unverified without reason remains Unverified (GC03)")
+    void testUpdateStatus_AdminActionFromUnverifiedWithoutReason_RemainsUnverified() {
+        Account account = new Account("ACC-1001", 100.0, "Unverified");
+        account.updateStatus("AdminAction");
+        assertEquals("Unverified", account.getStatus(), "GC03: No rejection reason supplied");
+    }
+
+    @Test
+    @DisplayName("updateStatus: Violation on Verified without evidence remains Verified (GC04)")
+    void testUpdateStatus_ViolationWithoutEvidence_RemainsVerified() {
+        Account account = new Account("ACC-1001", 100.0, "Verified");
+        account.updateStatus("Violation");
+        assertEquals("Verified", account.getStatus(), "GC04: No fraud or violation evidence supplied");
+    }
+
+    @Test
+    @DisplayName("updateStatus: AdminAction on Verified without reason remains Verified (GC05)")
+    void testUpdateStatus_AdminActionFromVerifiedWithoutReason_RemainsVerified() {
+        Account account = new Account("ACC-1001", 100.0, "Verified");
+        account.updateStatus("AdminAction");
+        assertEquals("Verified", account.getStatus(), "GC05: No closure reason supplied");
+    }
+
+    @Test
+    @DisplayName("updateStatus: Appeal on Suspended without approval remains Suspended (GC06)")
+    void testUpdateStatus_AppealWithoutApproval_RemainsSuspended() {
+        Account account = new Account("ACC-1001", 100.0, "Suspended");
+        account.updateStatus("Appeal");
+        assertEquals("Suspended", account.getStatus(), "GC06: No appeal approval or payment supplied");
+    }
+
+    @Test
+    @DisplayName("updateStatus: AdminAction on Suspended without reason remains Suspended (GC07)")
+    void testUpdateStatus_AdminActionFromSuspendedWithoutReason_RemainsSuspended() {
+        Account account = new Account("ACC-1001", 100.0, "Suspended");
+        account.updateStatus("AdminAction");
+        assertEquals("Suspended", account.getStatus(), "GC07: No unresolved violation or ban supplied");
     }
 }
