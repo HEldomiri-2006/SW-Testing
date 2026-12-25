@@ -2,16 +2,222 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Banking System - Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System - Login &amp; Role Selection</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a, #1e3a5f);
+            color: #1e293b;
+        }
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            color: #0f172a;
+        }
+        .subtitle {
+            margin: 0 0 22px;
+            font-size: 14px;
+            color: #64748b;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label.field-label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #2563eb;
+        }
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .role-group {
+            display: flex;
+            gap: 14px;
+            margin-top: 6px;
+        }
+        .role-option {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .role-option:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+        #login-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #login-btn:hover {
+            background: #1d4ed8;
+        }
+        #login-error {
+            display: none;
+            margin-top: 16px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        #login-error.visible {
+            display: block;
+        }
+    </style>
 </head>
 <body>
-    <h1>Banking System Login</h1>
-    <form id="login-form">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" required>
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required>
-        <button type="submit" id="login-btn">Login</button>
-    </form>
+    <main class="card">
+        <h1>Banking System Login</h1>
+        <p class="subtitle">Authenticate with your Client ID, PIN/Password, and role.</p>
+
+        <form id="login-form" novalidate>
+            <div class="form-group">
+                <label class="field-label" for="client-id">Client ID</label>
+                <input type="text" id="client-id" name="clientId" placeholder="ACC-1001" autocomplete="off">
+                <div class="hint">Format: ACC-XXXX (8 characters, e.g., ACC-1001)</div>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="password">Password / PIN</label>
+                <input type="password" id="password" name="password" placeholder="4 to 8 alphanumeric characters">
+                <div class="hint">4–8 letters or numbers only (no special characters)</div>
+            </div>
+
+            <div class="form-group">
+                <span class="field-label">Select Role</span>
+                <div class="role-group">
+                    <label class="role-option" for="role-client">
+                        <input type="radio" id="role-client" name="role" value="Client">
+                        <span>Client</span>
+                    </label>
+                    <label class="role-option" for="role-admin">
+                        <input type="radio" id="role-admin" name="role" value="Administrator">
+                        <span>Administrator</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" id="login-btn">Login</button>
+
+            <div id="login-error" role="alert" aria-live="polite"></div>
+        </form>
+    </main>
+
+    <script>
+        (function () {
+            const form = document.getElementById("login-form");
+            const clientIdInput = document.getElementById("client-id");
+            const passwordInput = document.getElementById("password");
+            const errorBox = document.getElementById("login-error");
+
+            function showError(message) {
+                errorBox.textContent = message;
+                errorBox.classList.add("visible");
+            }
+
+            function clearError() {
+                errorBox.textContent = "";
+                errorBox.classList.remove("visible");
+            }
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                clearError();
+
+                const clientId = clientIdInput.value.trim();
+                const password = passwordInput.value;
+                const selectedRoleInput = document.querySelector('input[name="role"]:checked');
+
+                // 1. Client ID validation rules (Guidelines Section 2, Page 1)
+                if (clientId.length === 0) {
+                    showError("Client ID cannot be blank.");
+                    return;
+                }
+                if (!/^ACC-\d{4}$/.test(clientId)) {
+                    showError("Invalid format. Expected format: ACC-XXXX.");
+                    return;
+                }
+
+                // 2. Password / PIN validation rules (Guidelines Section 2, Page 1)
+                if (password.length < 4) {
+                    showError("Password must be at least 4 characters long.");
+                    return;
+                }
+                if (password.length > 8) {
+                    showError("Password cannot exceed 8 characters.");
+                    return;
+                }
+                if (!/^[A-Za-z0-9]+$/.test(password)) {
+                    showError("Password must contain alphanumeric characters only.");
+                    return;
+                }
+
+                // 3. Role selection validation rules (Guidelines Section 2, Page 1)
+                if (!selectedRoleInput) {
+                    showError("Please select a user role.");
+                    return;
+                }
+
+                const role = selectedRoleInput.value;
+                if (role === "Client") {
+                    window.location.href = "dashboard.html?account=" + encodeURIComponent(clientId);
+                } else if (role === "Administrator") {
+                    window.location.href = "admin.html?admin=" + encodeURIComponent(clientId);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
