@@ -52,7 +52,9 @@ flowchart TD
 | :--- | :--- | :--- |
 | **P1** | `N1 -> N2 (True) -> N4 -> N7` | `testDeposit_ClosedAccount_ReturnsFalse` |
 | **P2** | `N1 -> N2 (False) -> N3 (True) -> N4 -> N7` | `testDeposit_NegativeAmount_ReturnsFalse`, `testDeposit_ZeroAmount_ReturnsFalse` |
-| **P3** | `N1 -> N2 (False) -> N3 (False) -> N5 -> N6 -> N7` | `testDeposit_VerifiedPositiveAmount_ReturnsTrue`, `testDeposit_SuspendedPositiveAmount_ReturnsTrue` |
+| **P3** | `N1 -> N2 (False) -> N3 (False) -> N5 -> N6 -> N7` | `testDeposit_VerifiedPositiveAmount_ReturnsTrue` (Pass); `testDeposit_SuspendedAccount_ReturnsFalse` (Fail — `TX13` / `OBS-01`), `testDeposit_UnverifiedAccount_ReturnsFalse` (Fail — `TX01` / `DEF-01`) |
+
+> **State-diagram alignment note:** `Account.deposit` currently checks only `status.equals("Closed") || amount <= 0`, so both `"Suspended"` and `"Unverified"` accounts fall through into `P3` and mutate `balance`. The updated white-box tests `WB05` (`TX13`) and `WB42` (`TX01`) flag those missing status guards as failures.
 
 ---
 
@@ -105,7 +107,9 @@ flowchart TD
 | **P2** | `N1 -> N2 (False) -> N3 (True) -> N6 -> N9` | `testWithdraw_SuspendedAccount_ReturnsFalse` |
 | **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N6 -> N9` | `testWithdraw_NegativeAmount_ReturnsFalse`, `testWithdraw_ZeroAmount_ReturnsFalse` |
 | **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N5 (True) -> N6 -> N9` | `testWithdraw_OverdraftAmount_ReturnsFalse` |
-| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N5 (False) -> N7 -> N8 -> N9` | `testWithdraw_VerifiedValidAmount_ReturnsTrue`, `testWithdraw_ExactBalanceBoundary_ReturnsTrue` |
+| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N5 (False) -> N7 -> N8 -> N9` | `testWithdraw_VerifiedValidAmount_ReturnsTrue`, `testWithdraw_ExactBalanceBoundary_ReturnsTrue`; `testWithdraw_UnverifiedAccount_ReturnsFalse` (Fail — `TX04` / `DEF-02`) |
+
+> **State-diagram alignment note:** `Account.withdraw` has no `"Unverified"` predicate node, so an `"Unverified"` account with a valid amount falls through to `P5`. White-box test `WB43` (`TX04`) flags this missing guard as `DEF-02`.
 
 ---
 
@@ -172,7 +176,9 @@ flowchart TD
 | **P5** | `N1 -> ... -> N5 (False) -> N6 (True) -> N9 -> N13` | `testTransfer_ExceedsBalance_ReturnsFalse` |
 | **P6** | `N1 -> ... -> N6 (False) -> N7 (True) -> N9 -> N13` | `testTransfer_NullTargetAccount_ReturnsFalse` |
 | **P7** | `N1 -> ... -> N7 (False) -> N8 (True) -> N9 -> N13` | `testTransfer_ClosedTargetAccount_ReturnsFalse` |
-| **P8** | `N1 -> ... -> N8 (False) -> N10 -> N11 -> N12 -> N13` | `testTransfer_ValidAmount_ReturnsTrue`, `testTransfer_ExactLimitAndBalanceBoundary_ReturnsTrue` |
+| **P8** | `N1 -> ... -> N8 (False) -> N10 -> N11 -> N12 -> N13` | `testTransfer_ValidAmount_ReturnsTrue`, `testTransfer_ExactLimitAndBalanceBoundary_ReturnsTrue`; `testTransfer_UnverifiedSourceAccount_ReturnsFalse` (Fail — `TX14` / `OBS-02`), `testTransfer_UnverifiedTargetAccount_ReturnsFalse` (Fail — `TX15` / `OBS-03`) |
+
+> **State-diagram alignment note:** `Account.transfer` checks `Closed`/`Suspended` on the sender and `null`/`Closed` on the recipient, but omits `"Unverified"` on both sides. Transfers involving an `"Unverified"` sender or recipient therefore fall through to `P8`, which `WB44` (`TX14`) and `WB45` (`TX15`) flag as `OBS-02` and `OBS-03`.
 
 ---
 
@@ -236,3 +242,5 @@ flowchart TD
 | **P6** | `N1 -> N2 ("Appeal") -> N8 (True) -> N9 -> N11` | `testUpdateStatus_AppealFromSuspended_TransitionsToVerified` |
 | **P7** | `N1 -> N2 ("Appeal") -> N8 (False) -> N11` | `testUpdateStatus_AppealFromClosed_RemainsUnchanged` |
 | **P8** | `N1 -> N2 (default) -> N10 -> N11` | `testUpdateStatus_InvalidTrigger_RemainsUnchanged` |
+
+> **State-diagram alignment note:** The CFG above reflects the current one-argument `updateStatus(String trigger)` implementation, which executes transitions unconditionally without checking external guard conditions (KYC approval, rejection/closure reason, violation evidence, or appeal approval and fee payment). Tests `WB23`–`WB30` verify post-approval branch coverage (`ST01`–`ST17`), while `WB49`–`WB54` (`GC02`–`GC07` / `DEF-06`) fail when triggers are invoked without proof. Direct `setStatus` bypasses are similarly caught by `WB46` (`ST18` / `DEF-03`) and `WB47` (`ST19` / `DEF-04`).

@@ -66,4 +66,10 @@ class TransactionProcessorTest {
     void testValidTransaction() {
         assertTrue(validateTransactionMetrics(250, 1000, "Verified", 750));
     }
+
+    // State-diagram assumption: Unverified accounts cannot transact
+    @Test
+    void testUnverifiedAccount() {
+        assertFalse(validateTransactionMetrics(50, 1000, "Unverified", 750));
+    }
 }

@@ -63,7 +63,9 @@ flowchart TD
 | **P2** | `N1 -> N2 (False) -> N3 (True) -> N8 -> N10` | `testNegativeAmount`, `testZeroAmount` |
 | **P3** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (True) -> N8 -> N10` | `testSuspendedOver100` |
 | **P4** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (True) -> N8 -> N10` | `testLowCreditOver500` |
-| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (False) -> N9 -> N10` | `testCreditScoreAt600Boundary`, `testValidTransaction` |
+| **P5** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (False) -> N9 -> N10` | `testCreditScoreAt600Boundary`, `testValidTransaction`; `testUnverifiedAccount` (Fail — `OBS-04`) |
 | **P6** | `N1 -> N2 (False) -> N3 (False) -> N4 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testLowCreditAt500Boundary` |
 | **P7** | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (False) -> N9 -> N10` | `testSuspendedAt100Boundary` |
 | *Extra* | `N1 -> N2 (False) -> N3 (False) -> N4 (True) -> N5 (False) -> N6 (True) -> N7 (False) -> N9 -> N10` | `testSuspendedLowCreditUnder100` |
+
+> **State-diagram alignment note:** `TransactionProcessor.validateTransactionMetrics` has no `"Unverified"` predicate node, so an `"Unverified"` account with a positive amount and credit score `>= 600` falls through to `P5` (`return true`). White-box test `WB55` (`testUnverifiedAccount`) flags this missing guard as `OBS-04`.
